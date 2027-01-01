@@ -24,6 +24,7 @@ minecraft/
 stage/
 out/
 build/
+run/
 .gradle/
 logs/
 crash-reports/

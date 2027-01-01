@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "shanghai_army",
+  "version": "${version}",
+  "name": "Shanghai Private Army",
+  "description": "Owned soldiers, ammunition-limited unmanned vehicles, melee mech conversion, and bounded non-WMD weapons.",
+  "authors": ["Shanghai MC contributors"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "mixins": ["shanghai_army.mixins.json"],
+  "entrypoints": {
+    "main": ["cn.shanghai.army.ShanghaiArmyMod"],
+    "client": ["cn.shanghai.army.client.ShanghaiArmyClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
