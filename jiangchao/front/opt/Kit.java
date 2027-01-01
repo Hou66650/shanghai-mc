@@ -21,7 +21,7 @@ public final class Kit implements ClientModInitializer {
    for(int i=1;i<=4;i++)LENS[i]=new class_2960("jiangchao:textures/optic"+i+".png");
    ClientTickEvents.END_CLIENT_TICK.register(Kit::tick);
    HudRenderCallback.EVENT.register(Kit::draw);
-   System.out.println("[JC-Optics] 4.0 ready / four optics / synced reload");
+   System.out.println("[JC-Optics] 4.1 ready / four optics / synced reload");
  }
  public static int item(class_1799 item){
    if(item==null||item.method_7960())return 0;
@@ -102,7 +102,7 @@ public final class Kit implements ClientModInitializer {
  }
  static void draw(class_332 ctx,float d){
    var c=class_310.method_1551();int g=held();
-   if(g==0||c.field_1690.field_1842)return;
+   if(g==0||c.field_1690.field_1842||cn.shanghai.army.front.Board.panelOpen())return;
    int w=ctx.method_51421(),h=ctx.method_51443(),x=w/2,y=h/2,col=COLOR[g];
    float a=sight();int black=0xff060a0e;
    if(a>.72f){
@@ -132,14 +132,16 @@ public final class Kit implements ClientModInitializer {
    ctx.method_51433(c.field_1772,NAMES[g]+"  "+ammo+" / "+MAX[g],w-76,bottom-3,ammo==0?0xffffac55:col,true);
    ctx.method_25294(w-76,bottom+9,w-10,bottom+12,0xff45515b);
    ctx.method_25294(w-76,bottom+9,w-76+66*min(ammo,MAX[g])/MAX[g],bottom+12,col);
-   ctx.method_25294(x-40,4,x+40,19,0xaf0a1017);
+   if(!cn.shanghai.army.front.Board.onField()){
+     ctx.method_25294(x-40,4,x+40,19,0xaf0a1017);
    ctx.method_25300(c.field_1772,"红 "+red+"   ·   蓝 "+blue,x,7,0xfff8faff);
+   }
    float p=progress();
    if(p>=0){
      ctx.method_25300(c.field_1772,total<=9?"切换中":"换弹  "+((ticks+1)/2)*.1f+"s",x,y+25,0xffffd994);
      ctx.method_25294(x-36,y+37,x+36,y+39,0xb525303a);
      ctx.method_25294(x-36,y+37,x-36+round(p*72),y+39,col);
-   }else if(a<.30&&w>=365){
+   }else if(a<.30&&w>=365&&!cn.shanghai.army.front.Board.onField()){
      ctx.method_25300(c.field_1772,"左键 开火   右键 开镜   R 换弹   潜行＋左键 切枪",x,h-48,0xffebf3f6);
    }
  }

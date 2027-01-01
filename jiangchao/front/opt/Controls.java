@@ -20,6 +20,7 @@ abstract class Action {
 abstract class Keys {
  @Inject(method="method_1466",at=@At("HEAD"),cancellable=true)
  private void jc$key(long win,int key,int scan,int action,int mods,CallbackInfo ci){
+   if(cn.shanghai.army.front.Board.battleKey(win,key,action,mods)){ci.cancel();return;}
    if(key==82&&action!=0&&mods==0&&Kit.live()){
      if(action==1)Kit.reload();
      ci.cancel();

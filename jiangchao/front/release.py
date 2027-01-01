@@ -3,13 +3,13 @@ from pathlib import Path
 p=Path(__file__).resolve().parent
 old=zipfile.ZipFile(p.parents[1]/'army/build/libs/shanghai-army-0.1.1.jar')
 new=zipfile.ZipFile(sys.argv[1])
-dest=p/'Jiangchao-Front-4.0.jar'
+dest=p/'Jiangchao-Front-4.1.jar'
 with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
  for n in old.namelist():
   if n.endswith('.class') or n.endswith('/'):continue
   data=old.read(n)
   if n=='fabric.mod.json':
-   j=json.loads(data);j.update(name='Jiangchao | Twin Fronts',version="4.0.0")
+   j=json.loads(data);j.update(name='Jiangchao | Twin Fronts',version="4.1.0")
    j['entrypoints']['client'].insert(0,'jiangchao.Kit');j['mixins'].append('jcoptics.mixins.json')
    j['entrypoints']['main'].append('cn.shanghai.army.front.Front');j['entrypoints']['client'].append('cn.shanghai.army.front.Board')
    data=json.dumps(j,indent=2)

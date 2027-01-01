@@ -91,7 +91,7 @@ public final class Front implements ModInitializer {
   owners[s]=p.getUuid();ready[s]=true;
   for(var bar:bars){bar.setVisible(false);bar.addPlayer(p);}
   log.info("Commander {} joined side {} at {}",p.getName().getString(),s,p.getBlockPos());
-  tell(p,"B 指挥  ·  F8 重炮  ·  逗号职业  ·  句号首领技能  ·  分号筑墙");
+  tell(p,BattleKey.legend());
   if(ready[0]&&ready[1]){if(m.bot){battle.reset();m=new Match();clear();}m.running=true;m.bot=false;}
   state(p,s);
  }
@@ -148,7 +148,12 @@ public final class Front implements ModInitializer {
   line.append('|');
   for(Order j:a.jobs)line.append(j.type+","+j.n+","+j.lane+","+Math.max(0,j.due-m.tick)+","+j.repeat+";");
   line.append('|');
-  for(Unit u:m.units)if(u.hp>0)line.append(u.side+","+u.type+","+Math.round(u.x)+","+Math.round(u.z)+","+u.hp+";");
+  for(Unit u:m.units)if(u.hp>0)line.append(u.side+","+u.type+","+Math.round(u.x)+","+Math.round(u.z)+","+u.hp+","+u.id+";");
+  // Additional columns are optional for compatibility with the original 4.0 board.
+  line.append('|');
+  if(m.boss!=null)line.append(Math.round(m.boss.x)).append(',').append(Math.round(m.boss.z));
+  line.append('|');
+  for(var o:m.builds)if(o.hp>0)line.append(o.side).append(',').append(o.kind).append(',').append(o.x).append(',').append(o.z).append(';');
   send(p,line.toString());
  }
 
@@ -244,8 +249,10 @@ public final class Front implements ModInitializer {
     for(var bar:bars)bar.removePlayer(p);
     for(int i=0;i<2;i++)if(ageTicks>56&&p.getUuid().equals(owners[i])){owners[i]=null;ready[i]=false;m.running=false;send(p,"Q");}
    }else {
-    battle.input(p,s);if(time%10!=0)continue;
-    state(p,s);
+    battle.input(p,s);
+    // Keep authoritative map packets synchronized; no per-frame network traffic.
+    if(time%5==0)state(p,s);
+    if(time%10!=0)continue;
     if(Math.abs(p.getX()-X)>248||p.getZ()-Z< -145||p.getZ()-Z>210||p.getY()<4)run(p,"function jc:spawn");
    }
   }

@@ -5,7 +5,7 @@ d=Path(sys.argv[1])/'datapacks'
 z=zipfile.ZipFile(d/'jiangchao-open.zip')
 u=zipfile.ZipFile(d/'zz-sh651-impact.zip')
 out=zipfile.ZipFile(p/'jc3-front.zip','w',zipfile.ZIP_DEFLATED)
-out.writestr('pack.mcmeta',json.dumps(dict(pack=dict(pack_format=15,description='Jiangchao | Twin fronts 4.0'))))
+out.writestr('pack.mcmeta',json.dumps(dict(pack=dict(pack_format=15,description='Jiangchao | Twin fronts 4.1'))))
 def path(k):return 'data/'+k.replace(':','/functions/')+'.mcfunction'
 def get(k):return (u if k.startswith('shunit') else z).read(path(k)).decode('utf8')
 def put(k,t):out.writestr(path(k),t.strip()+'\n')
@@ -13,7 +13,7 @@ put('jc:second',get('jc:second').replace('as @a[tag=jc_here] unless entity','as 
 spawn='\n'.join(x.replace('team=jc','tag=!jc3,team=jc') for x in get('jc:spawn').splitlines())
 for team,x,yaw in [('R',13921,-78),('B',14239,78)]:
  spawn+=f'\nexecute if entity @s[tag=jc3,team=jc{team}] run tp @s {x}.5 13 -2830.5 {yaw} 0'
-spawn+='\nexecute if entity @s[tag=jc3] run title @s title {"text":"江潮  /  双城前线","color":"gold"}\nexecute if entity @s[tag=jc3] run title @s subtitle {"text":"B 指挥面板   ·   F8 重炮   ·   摧毁敌方核心","color":"aqua"}'
+spawn+='\nexecute if entity @s[tag=jc3] run title @s title {"text":"江潮  /  风暴前线","color":"gold"}\nexecute if entity @s[tag=jc3] run title @s subtitle {"text":"B 指挥面板   ·   G 重炮   ·   潜行＋左键切换机枪","color":"aqua"}'
 put('jc:release',get('jc:release')+'\ntag @s remove jc3')
 for k in ['point/1','point/2','point/3']:
  if path('jc:'+k) in z.namelist():put('jc:'+k,'\n'.join('execute unless entity @s[tag=jc3] run '+x for x in get('jc:'+k).splitlines() if x and not x.startswith('#')))
@@ -36,5 +36,5 @@ recover=get('jc:recover')
 for i in range(5,0,-1):
  recover+=f'\nexecute if entity @s[tag=jc3,scores={{jcDown={(i-1)*20+1}..{i*20}}}] run title @s actionbar {{"text":"返回基地  /  {i} 秒","color":"gold"}}'
 put('jc:recover',recover)
-put('jc:spawn',spawn.replace("双城前线","风暴前线").replace("摧毁敌方核心","潜行＋左键切换机枪"))
+put('jc:spawn',spawn)
 out.close()
