@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cn.shanghai.army.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "VehicleHealthMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -4,6 +4,7 @@
 *.log
 *.class
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.zip
 *.mca
 *.dat*
@@ -23,6 +24,8 @@ minecraft/
 stage/
 out/
 build/
+run/
+.gradle/
 logs/
 crash-reports/
 accounts.json
