@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$JavaBin,[Parameter(Mandatory=$true)][string]$PrismLibraries,[Parameter(Mandatory=$true)][string]$Python)
+param([Parameter(Mandatory=$true)][string]$JavaBin,[Parameter(Mandatory=$true)][string]$PrismLibraries,[Parameter(Mandatory=$true)][string]$Python,[Parameter(Mandatory=$true)][string]$IntermediaryClasspath)
 $ErrorActionPreference="Stop"
 $p=$PSScriptRoot
 $ad=Join-Path $p "build/tools"
@@ -16,6 +16,10 @@ if($LASTEXITCODE -ne 0){throw "Simulation failed"}
 $r="$p/remap-$([DateTime]::Now.Ticks).jar"
 & "$JavaBin/java.exe" -Xmx768m -cp "$ad/tiny-remapper-0.10.4-fat.jar" net.fabricmc.tinyremapper.Main "$p/named-mod.jar" $r "$ad/yarn.tiny" named intermediary "$ad/named.jar" --ignoreConflicts
 if($LASTEXITCODE -ne 0){throw "Remap failed"}
-& $Python "$p/release.py" $r
+& "$JavaBin/javac.exe" -proc:none --release 17 -encoding UTF-8 -cp "$IntermediaryClasspath;$all" -d "$p/opt-bin" "$p/opt/Kit.java" "$p/opt/View.java" "$p/opt/Controls.java"
+if($LASTEXITCODE -ne 0){throw "Optics compile failed"}
+& $Python "$p/mesh.py"
+if($LASTEXITCODE -ne 0){throw "Models failed"}
+& $Python "$p/release.py"  $r
 
 if($LASTEXITCODE -ne 0){throw "Package failed"}

@@ -1,7 +1,7 @@
 package cn.shanghai.army.front;
 import static cn.shanghai.army.front.Match.*;
 public class TestFront{
- static int[] fx=new int[8];static FX effects=(k,s,x,y,z,a,b,c)->fx[k]++;
+ static int[] fx=new int[24];static FX effects=(k,s,x,y,z,a,b,c)->fx[k]++;
  static void test(boolean ok){if(!ok)throw new AssertionError();}
  static void advance(Match m,int ticks){for(int i=0;i<ticks;i++)m.step(effects);}
  public static void main(String[] args){
@@ -28,6 +28,32 @@ public class TestFront{
    advance(m,3500);test(m.winner==s&&m.b[1-s].hp==0&&m.b[s].hp==MAX);
    System.out.println(TYPE[t]+" team "+s+" wins after "+m.tick+" ticks");
   }
-  System.out.println(java.util.Arrays.toString(fx));
+  m=new Match();m.running=true;
+  for(int i=0;i<6;i++){
+   for(int j=1;j<=5;j++){m.b[0].money=5000;m.improve(0,i);test(m.b[0].level[i]==j);}
+   test(m.improve(0,i).contains("满级"));
+  }
+  m.b[0].money=0;advance(m,10);test(m.b[0].money==35);
+  m.b[0].money=5000;
+  m.buy(0,1,-105,13,6);Build o=m.builds.get(0);
+  for(int j=2;j<=4;j++){m.manage(0,o,false);test(o.lv==j);}
+  test(m.manage(1,o,true).contains("本方"));test(m.manage(0,o,true).contains("返还"));
+  m.buy(0,0,-90,13,0);
+  test(m.obstacle(0,13.4,0,-162,13.4,0,1)!=null);
+  test(m.obstacle(0,15,0,-162,15,0,1)==null);
+  for(int i=0;i<3;i++){
+   advance(m,TIMES[i]-m.tick-1);test(m.boss==null);m.step(effects);test(m.boss.stage==i);
+   m.bossHit(0,500,effects);m.bossHit(1,40000,effects);test(m.boss==null&&m.b[1].power==i+1&&m.b[0].power==0);
+  }
+  test(m.b[1].powers==7);
+  for(int t=4;t<=8;t++){
+   m=new Match();m.running=true;m.b[0].money=5000;
+   m.order(0,t,10,1,0);m.order(0,t,10,1,0);advance(m,2950);test(m.b[1].hp<MAX);
+   System.out.println("unit "+t+" hp "+m.b[1].hp+" time "+m.tick);
+  }
+  m=new Match();m.running=true;
+  m.order(0,1,1,1,0);m.buy(1,0,50,13,-1);advance(m,390);System.out.println("cover test x "+m.units.get(0).x+" hp "+m.builds.get(0).hp);
+  test(m.builds.get(0).hp<=0);
+  System.out.println("economy, towers, walls, 9 units, three bosses, rewards PASS");
  }
 }

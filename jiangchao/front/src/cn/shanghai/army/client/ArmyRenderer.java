@@ -51,6 +51,8 @@ final class ArmyRenderer<T extends MobEntity & ArmyUnit> extends EntityRenderer<
         String tag=unit.hasCustomName()?unit.getCustomName().getString():"";
         int kind=tag.startsWith("JC3:")&&tag.length()==7?tag.charAt(6)-'0':-1;
         if(kind>=0){accent=tag.charAt(4)=='0'?0xff3b48:0x32c8ff;paint=tag.charAt(4)=='0'?0x843639:0x2e5582;}
+        int boss=tag.startsWith("BOSS")&&tag.length()==5?tag.charAt(4)-48:-1;
+        if(boss>=0&&boss<3){accent=new int[]{0x5dffca,0xffb848,0x72defc}[boss];paint=new int[]{0x206766,0x864625,0x37316c}[boss];}
         if (unit.hurtTime > 0) paint = 0xB64441;
         float body = MathHelper.lerpAngleDegrees(dt, unit.prevBodyYaw, unit.bodyYaw);
         float head = MathHelper.lerpAngleDegrees(dt, unit.prevHeadYaw, unit.headYaw);
@@ -60,32 +62,32 @@ final class ArmyRenderer<T extends MobEntity & ArmyUnit> extends EntityRenderer<
         try {
             stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-body));
             var model = new Draw(stack, buffers.getBuffer(RenderLayer.getEntityCutoutNoCull(PAINT)), light, paint, accent);
-            if(kind>=2) model.craft(kind==2,unit.age+dt); else if (unit instanceof ArmyVehicleEntity) {
+            if(boss>=0) model.sentinel(boss,unit.age+dt); else if(kind==2||kind==3) model.craft(kind==2,unit.age+dt); else if (unit instanceof ArmyVehicleEntity) {
                 float fold = animation.computeIfAbsent(unit, k -> new Fold()).sample(unit.emptyMagazine(), unit.age+dt);
                 model.vehicle(walk, look, fold);
             } else {
-                model.scout(walk, look, unit.getPitch(dt), unit.emptyMagazine(), unit.getHandSwingProgress(dt));
+                model.gear(kind,unit.age+dt);model.scout(walk, look, unit.getPitch(dt), unit.emptyMagazine(), unit.getHandSwingProgress(dt));
             }
         } finally {
             stack.pop();
         }
-        if(kind>=0&&kind<4){
-            int max=new int[]{1000,5000,2800,4500}[kind];
+        if(kind>=0&&kind<9){
+            int max=new int[]{1000,5000,2800,4500,850,550,2100,1150,1350}[kind];
             int fill=(int)Math.ceil(unit.getHealth()*10/max);
-            String text=(tag.charAt(4)=='0'?"§c":"§b")+new String[]{"步兵","履带","云隼","巡艇"}[kind]+" "+"▮".repeat(Math.max(0,Math.min(10,fill)))+"§8"+"▮".repeat(Math.max(0,10-fill))+" §f"+(int)unit.getHealth();
+            String text=(tag.charAt(4)=='0'?"§c":"§b")+new String[]{"步兵","履带","云隼","巡艇","导弹兵","疾行斥候","重盾兵","机枪兵","破障兵"}[kind]+" "+"▮".repeat(Math.max(0,Math.min(10,fill)))+"§8"+"▮".repeat(Math.max(0,10-fill))+" §f"+(int)unit.getHealth();
             stack.push();stack.translate(0,kind==3?.84:.18,0);
             if(dispatcher.getSquaredDistanceToCamera(unit)<64*64)renderLabelIfPresent(unit,net.minecraft.text.Text.literal(text),stack,buffers,15728880);
             stack.pop();
             var w=unit.getWorld();long t=w.getTime();
             if(trails.getOrDefault(unit,-1L)!=t&&unit.getPos().squaredDistanceTo(new net.minecraft.util.math.Vec3d(unit.prevX,unit.prevY,unit.prevZ))>.00001){
                 trails.put(unit,t);
-                if(kind>0&&t%2==0){
+                if(kind>0&&kind<=3&&t%2==0){
                     double dx=Math.sin(Math.toRadians(body)),dz=-Math.cos(Math.toRadians(body));
                     for(int a:new int[]{-1,1})w.addParticle(kind==3?net.minecraft.particle.ParticleTypes.SPLASH:kind==2?net.minecraft.particle.ParticleTypes.CLOUD:net.minecraft.particle.ParticleTypes.SMOKE,
                      unit.getX()+dx*(kind==1?1:2.9)+a*dz*.6,unit.getY()+(kind==3?.09:kind==2?1.1:.4),unit.getZ()+dz*(kind==1?1:2.9)-a*dx*.6,dx*.07,.025,dz*.07);
                 }
             }
-        }else super.render(unit, yaw, dt, stack, buffers, light);
+        }else if(boss<0) super.render(unit, yaw, dt, stack, buffers, light);
     }
 
     private final WeakHashMap<T,Long> trails=new WeakHashMap<>();
@@ -97,6 +99,82 @@ final class ArmyRenderer<T extends MobEntity & ArmyUnit> extends EntityRenderer<
             s.scale((float)w,(float)h,(float)length);
             CUBE.renderCuboid(s.peek(),v, color==accent ? 15728880 : light,OverlayTexture.DEFAULT_UV,
                     ((color>>16)&255)/255f, ((color>>8)&255)/255f,(color&255)/255f,1);
+            s.pop();
+        }
+        void gear(int kind,float t){
+            switch(kind){
+                case 4->{
+                    box(GRAPHITE,-.36,1.52,.04,.3,.32,1.36);
+                    box(STEEL,-.36,1.53,.66,.39,.39,.16);
+                    box(accent,-.36,1.53,.77,.29,.29,.08);
+                    box(RUBBER,-.36,1.51,-.64,.36,.36,.13);
+                    box(TRIM,-.19,1.97,-.2,.33,.07,.22);
+                }
+                case 5->{
+                    for(int a:new int[]{-1,1}){
+                        box(accent,a*.32,1.23,-.3,.09,.13,.46);
+                        box(GRAPHITE,a*.28,1.34,-.37,.08,.18,.6);
+                    }
+                    box(accent,0,1.89,.22,.43,.086,.1);
+                }
+                case 6->{
+                    box(GRAPHITE,-.28,.99,.58,.92,1.49,.13);
+                    for(int a:new int[]{-1,1})box(STEEL,-.28+a*.42,.99,.66,.09,1.53,.11);
+                    box(accent,-.28,1.37,.68,.76,.08,.06);
+                    box(accent,-.28,.83,.68,.12,.48,.06);
+                }
+                case 7->{box(STEEL,.24,1.29,.75,.26,.2,1.42);box(GRAPHITE,.28,1.06,.72,.36,.31,.37);
+                    for(int i=0;i<5;i++)box(0xdfb040,.45,1.32-i*.09,.53,.12,.065,.09);}
+                case 8->{box(0xffa33a,.28,1.4,.78,.28,.28,.57);box(STEEL,.28,1.4,1.12,.31,.3,.24);box(accent,0,1.8,.29,.32,.12,.09);}
+            }
+        }
+        void sentinel(int kind,float t){
+            double beat=Math.sin(t*.13);s.push();
+            s.translate(0,kind==2?3:1.9,0);
+            if(kind<2){
+                box(GRAPHITE,0,0,0,2.27,2.27,2.27);
+                for(int side:new int[]{-1,1}){
+                    box(accent,0,0,side*1.14,1.8,.46,.11);
+                    box(STEEL,0,side*1.13,0,2.42,.31,2.42);
+                    box(accent,side*1.14,0,0,.11,.46,1.8);
+                    for(int i=0;i<8;i++){
+                        s.push();s.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i*45+t*side*2.4f));
+                        s.translate(1.97,.78*side+beat*.19,0);
+                        s.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-side*28));
+                        box(paint,0,0,0,.47,1.21,.59);box(accent,0,.56*side,0,.34,.24,.42);
+                        s.pop();
+                    }
+                }
+            }else{
+                for(int j=0;j<7;j++){
+                    box(paint,0,.15*Math.cos(t*.21+j*.4),2.1-j*.84,2.6-j*.16,1.98-j*.1,1);
+                    box(accent,0,.89,2.1-j*.84,.5,.35,.43);
+                }
+                box(GRAPHITE,0,1.15,3.07,2.49,1.9,2.03);box(paint,0,.93,4.1,1.79,1.07,1.32);
+                box(accent,0,.53,4.29,1.71,.13,1.07);
+                for(int sign:new int[]{-1,1}){
+                    box(accent,sign*1.01,1.48,4.08,.51,.29,.23);
+                    for(int i=0;i<5;i++)box(TRIM,sign*(.88+.17*i),2.1+i*.3,2.61-i*.25,.45-i*.06,.55,.59);
+                    for(int j:new int[]{-1,1}){
+                        box(GRAPHITE,sign*1.1,-.96,1.6*j,.69,1.84,.78);
+                        for(int k=0;k<3;k++)box(TRIM,sign*(.79+k*.27),-1.86,1.6*j+.31,.16,.3,.66);
+                    }
+                    s.push();s.translate(sign*.84,0,0);
+                    s.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float)(sign*(18+beat*27))));
+                    for(int i=0;i<12;i++){
+                        double x=sign*(.36+i*.68);
+                        box(0x314686,x,.34+i*.11,.27-i*.33,.74,.16,5.3-i*.38);
+                        box(STEEL,x,.47+i*.11,2.9-i*.52,.76,.32,.4);
+                        box(accent,x,.53+i*.11,2.98-i*.52,.68,.075,.36);
+                        if(i%3==0)box(GRAPHITE,x,.43+i*.11,.3-i*.33,.18,.19,5.6-i*.38);
+                    }
+                    s.pop();
+                }
+                for(int j=0;j<12;j++){
+                    double x=Math.sin(t*.106+j*.34)*j*.23;
+                    box(paint,x,0,-3-j*.51,1.36-j*.098,1.29-j*.09,.74);box(accent,x,.6-j*.04,-3-j*.51,.2,.3,.4);
+                }
+            }
             s.pop();
         }
         void craft(boolean jet,float tick) {
