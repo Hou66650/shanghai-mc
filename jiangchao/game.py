@@ -35,14 +35,16 @@ func('init',*[f'scoreboard objectives add {s} dummy' for s in names],
  *[f'scoreboard players set #{t}{i} jcStat 0' for i in maps for t,_,_ in roles],
  'scoreboard players set #next jcID 0','scoreboard players set #clock jcStat 0',
  'data modify storage jc:state ready set value 1b')
-func('load','execute unless data storage jc:state ready run function jc:init','scoreboard players enable @a jc')
+func('load','execute unless data storage jc:state ready run function jc:init',
+ *[f'execute unless data storage jc:state open if score #{t}{i} jcStat > #{t}1 jcStat run scoreboard players operation #{t}1 jcStat = #{t}{i} jcStat' for i in [2,3] for t in ['R','B']],
+ 'data modify storage jc:state open set value 1b','scoreboard players enable @a jc')
 ui=['tellraw @s '+msg('━━━━  江潮  /  联机演习岛  ━━━━','gold'),
- 'tellraw @s '+msg('下车后留一个空快捷栏。选择同一张图的不同队伍。','gray')]
+ 'tellraw @s '+msg('全岛互通，任选出生点。下车后留一格空快捷栏。','gray')]
 for i,(name,*_) in maps.items():
  ui+=['tellraw @s '+js(['',text(name+'   ','white'),btn('［红队］',i*10+1,'red'),text('  ','gray'),btn('［蓝队］',i*10+2,'aqua')])]
 ui+=['tellraw @s '+js(['',btn('［自由参观］',8,'green'),btn('［退出回上海站］',9,'yellow')]),
  'tellraw @s '+msg('选中配发的模拟枪，按住右键开火。潜行＋右键切枪。','white'),
- 'tellraw @s '+msg('100 HP  ·  自动换弹  ·  2 秒重生  ·  每图先得 10 分胜','gray'),
+ 'tellraw @s '+msg('100 HP  ·  自动换弹  ·  2 秒重生  ·  全岛先得 10 分胜','gray'),
  'tellraw @s '+msg('随时输入 /trigger jc 打开此菜单。','aqua')]
 func('menu',*ui)
 func('invite','tellraw @a '+js(['',text('江潮演习岛已开放   ','gold'),btn('［选地图和队伍］',1,'aqua'),text('   /trigger jc','gray')]))
@@ -62,7 +64,7 @@ func('second','scoreboard players set #clock jcStat 0',
  'execute as @a[tag=jc_here] run effect give @s saturation 2 0 true',
  'execute as @a[tag=jc_here] run effect give @s night_vision 13 0 true',
  'execute as @a[tag=jc_here,tag=!jc_live] run title @s actionbar '+msg('江潮基地   ·   /trigger jc 选队   ·   /trigger jc set 9 回上海站','aqua'),
- *[f'execute unless entity @a[tag=jc_live,scores={{jcMap={i}}}] run scoreboard players set #{t}{i} jcStat 0' for i in maps for t,_,_ in roles],
+ *[f'execute unless entity @a[tag=jc_live] run scoreboard players set #{t}1 jcStat 0' for t,_,_ in roles],
  'execute positioned 12800 13 -2560 as @e[type=item,distance=..740,nbt={Item:{id:"minecraft:carrot_on_a_stick",tag:{JcDemo:1b}}}] run kill @s')
 func('cmd','execute if score @s jc matches 1 run function jc:menu',
  'execute if score @s jc matches 9 if entity @s[tag=!jc_here] run tellraw @s '+msg('你未进入演习岛。','gray'),
@@ -97,7 +99,7 @@ func('join','function jc:common','tag @s add jc_live',
  *[f'execute if score @s jc matches {i}{v} run team join jc{t} @s' for i in maps for v,(t,c,lab) in enumerate(roles,1)],
  'give @s '+gun+' 1','function jc:spawn',
  'tellraw @s '+msg('选中快捷栏的「江潮 / 模拟枪」  ·  右键开火  ·  潜行右键换枪  ·  自动装填','yellow'),
- 'tellraw @s '+msg('队友免伤，重生后短暂无敌，主动射击解除保护。/trigger jc set 9 退出。','gray'),
+ 'tellraw @s '+msg('全岛可通行，重生后短暂无敌，开火解除。/trigger jc set 9 退出。','gray'),
  'execute at @s run playsound minecraft:block.beacon.activate player @s ~ ~ ~ 0.7 1.5')
 func('spawn',*[f'scoreboard players set @s {s} {v}' for s,v in [('jcDown',0),('jcSafe',60),('jcHP',100),('jcCD',6),('jcSwitch',0),('jcReload',0),('jcUse',0),('jcDirty',1)]],
  'function jc:fill',
@@ -121,7 +123,6 @@ func('player',
  'scoreboard players set @s jcUse 0',
  'execute if score #clock jcStat matches 0 run function jc:bounds')
 func('bounds',
- *[f'execute if score @s jcMap matches {i} unless entity @s[x={12800+x1},y=1,z={-2560+z1},dx={x2-x1},dy=78,dz={z2-z1}] run function jc:spawn' for i,(_,a,b,c,d,x1,x2,z1,z2) in maps.items()],
  'execute unless data entity @s Inventory[{tag:{JcDemo:1b}}] run function jc:recoveritem')
 func('recoveritem','scoreboard players set @s jcFX 0',
  *[f'execute unless data entity @s Inventory[{{Slot:{i}b}}] run scoreboard players set @s jcFX 1' for i in range(9)],
@@ -149,7 +150,7 @@ func('refill','function jc:fill','playsound minecraft:item.crossbow.loading_end 
 func('reload',*[f'execute if score @s jcGun matches {i} run scoreboard players set @s jcReload {w[4]}' for i,w in weapons.items()],
  'playsound minecraft:item.crossbow.loading_start player @s ~ ~ ~ 0.7 1.1')
 func('shoot','scoreboard players set @s jcSafe 0','scoreboard players remove @s jcAmmo 1',
- 'scoreboard players operation #map jcStat = @s jcMap','tag @s add jc_firing',
+ 'tag @s add jc_firing',
  *[f'execute if score @s jcGun matches {i} run function jc:gun/{i}' for i in weapons],
  'execute anchored eyes positioned ^ ^ ^0.24 anchored feet run function jc:ray',
  'tag @s remove jc_firing')
@@ -162,12 +163,12 @@ for i,(name,clip,hit,cd,load,dist,color,pitch) in weapons.items():
   'execute anchored eyes run particle minecraft:smoke ^-0.26 ^-0.22 ^1.25 0.05 0.05 0.05 0.008 3 normal @a[distance=..44]')
 func('ray',
  'execute unless block ~ ~ ~ #jc:pass run function jc:solid',
- *[f'execute if score #ray jcStat matches 1.. if entity @s[team=jc{t}] positioned ~-0.83 ~-0.83 ~-0.83 as @a[tag=jc_live,team=jc{enemy},scores={{jcDown=0,jcSafe=0}},dx=0,dy=0,dz=0,limit=1,sort=nearest] positioned ~0.66 ~0.66 ~0.66 if entity @s[dx=0,dy=0,dz=0] if score @s jcMap = #map jcStat at @s run function jc:hit' for t,enemy in [('R','B'),('B','R')]],
+ *[f'execute if score #ray jcStat matches 1.. if entity @s[team=jc{t}] positioned ~-0.83 ~-0.83 ~-0.83 as @a[tag=jc_live,team=jc{enemy},scores={{jcDown=0,jcSafe=0}},dx=0,dy=0,dz=0,limit=1,sort=nearest] positioned ~0.66 ~0.66 ~0.66 if entity @s[dx=0,dy=0,dz=0] at @s run function jc:hit' for t,enemy in [('R','B'),('B','R')]],
  'scoreboard players remove #ray jcStat 1',
  'execute if score #ray jcStat matches 1.. positioned ^ ^ ^0.50 run function jc:ray2')
 func('ray2',
  'execute unless block ~ ~ ~ #jc:pass run function jc:solid',
- *[f'execute if score #ray jcStat matches 1.. if entity @s[team=jc{t}] positioned ~-0.83 ~-0.83 ~-0.83 as @a[tag=jc_live,team=jc{enemy},scores={{jcDown=0,jcSafe=0}},dx=0,dy=0,dz=0,limit=1,sort=nearest] positioned ~0.66 ~0.66 ~0.66 if entity @s[dx=0,dy=0,dz=0] if score @s jcMap = #map jcStat at @s run function jc:hit' for t,enemy in [('R','B'),('B','R')]],
+ *[f'execute if score #ray jcStat matches 1.. if entity @s[team=jc{t}] positioned ~-0.83 ~-0.83 ~-0.83 as @a[tag=jc_live,team=jc{enemy},scores={{jcDown=0,jcSafe=0}},dx=0,dy=0,dz=0,limit=1,sort=nearest] positioned ~0.66 ~0.66 ~0.66 if entity @s[dx=0,dy=0,dz=0] at @s run function jc:hit' for t,enemy in [('R','B'),('B','R')]],
  'execute if score #ray jcStat matches 1.. run particle minecraft:dust 1.0 0.62 0.22 0.48 ~ ~ ~ 0 0 0 0 1 normal @a[distance=..48]',
  'scoreboard players remove #ray jcStat 1',
  'execute if score #ray jcStat matches 1.. positioned ^ ^ ^0.50 run function jc:ray')
@@ -186,9 +187,9 @@ func('down','scoreboard players set @s jcHP 0','scoreboard players set @s jcDown
  'scoreboard players set @s jcSafe 40',
  'title @s title '+msg('已被标记','red'),
  'scoreboard players add @a[tag=jc_firing,limit=1] jcPts 1',
- *[f'execute if score @s jcMap matches {i} run function jc:point/{i}' for i in maps])
-for i in maps:
- crowd=f'@a[tag=jc_live,scores={{jcMap={i}}}]'
+ 'function jc:point/1')
+for i in [1]:
+ crowd='@a[tag=jc_live]'
  func(f'point/{i}',*[f'execute if entity @a[tag=jc_firing,team=jc{t}] run scoreboard players add #{t}{i} jcStat 1' for t,c,lab in roles],
   f'tellraw {crowd} '+js(['',{'selector':'@a[tag=jc_firing,limit=1]'},text(' 标记了 ','gold'),{'selector':'@s'},text('   红 ','red'),score(f'#R{i}'),text('  /  蓝 ','aqua'),score(f'#B{i}')]),
   *[f'execute if score #{t}{i} jcStat matches 10.. run function jc:win/{i}{t.lower()}' for t,c,lab in roles])
@@ -205,7 +206,7 @@ def hud(gun,mp,k,loading):
  name,clip,*other=weapons[gun]
  return js(['',*bar(k),text(' ','white'),score('@s','jcHP'),text(' HP   ','gray'),text(name,other[-2] if other[-2]!='orange' else 'gold'),
   *([text('   装填中…','yellow')] if loading else [text('  ','gray'),score('@s','jcAmmo'),text('/'+str(clip),'gray')]),
-  text('    红 ','red'),score(f'#R{mp}'),text('  /  蓝 ','aqua'),score(f'#B{mp}')])
+  text('    红 ','red'),score('#R1'),text('  /  蓝 ','aqua'),score('#B1')])
 func('hud',*[f'execute if entity @s[scores={{jcMap={mp},jcGun={g}}}] run function jc:hud/{mp}_{g}' for mp in maps for g in weapons])
 for mp in maps:
  for g in weapons:
@@ -251,7 +252,7 @@ gauge=[]
 for k in range(1,11):
  for t,c,lab in roles:
   s=js(['',text(lab+'  ','red' if t=='R' else 'aqua'),*bar(k)])
-  gauge.append(f'execute if entity @s[team=jc{t},scores={{jcHP={k*10-9}..{k*10}}}] run summon text_display ~ ~2.58 ~ '+'''{Tags:["jc_label","jc_new"],text:'%s',billboard:"center",background:1107296256,shadow:1b,view_range:0.8f,transformation:{scale:[0.65f,0.65f,0.65f],translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}'''%s)
+  gauge.append(f'execute if entity @s[team=jc{t},scores={{jcHP={k*10-9}..{k*10}}}] run summon text_display ~ ~2.58 ~ '+'''{Tags:["jc_label","jc_new"],text:'%s',billboard:"center",alignment:"center",background:1107296256,shadow:1b,view_range:0.8f,transformation:{scale:[0.65f,0.65f,0.65f],translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}'''%s)
 func('gauge',*gauge,'execute as @e[type=text_display,tag=jc_new,distance=..4] run scoreboard players operation @s jcID = #now jcID','tag @e[type=text_display,tag=jc_new,distance=..4] remove jc_new')
 func('check','execute if data storage jc:state ready run tellraw @s '+msg('JC / 已加载  ·  3 张对抗地图  ·  /trigger jc','green'))
 # Idle overhead and replay validation
