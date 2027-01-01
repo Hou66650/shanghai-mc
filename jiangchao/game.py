@@ -43,7 +43,7 @@ ui=['tellraw @s '+msg('━━━━  江潮  /  联机演习岛  ━━━━','
 for i,(name,*_) in maps.items():
  ui+=['tellraw @s '+js(['',text(name+'   ','white'),btn('［红队］',i*10+1,'red'),text('  ','gray'),btn('［蓝队］',i*10+2,'aqua')])]
 ui+=['tellraw @s '+js(['',btn('［自由参观］',8,'green'),btn('［退出回上海站］',9,'yellow')]),
- 'tellraw @s '+msg('选中配发的模拟枪，按住右键开火。潜行＋右键切枪。','white'),
+ 'tellraw @s '+msg('左键开火   右键开镜   R 换弹   潜行＋左键切枪','white'),
  'tellraw @s '+msg('100 HP  ·  自动换弹  ·  2 秒重生  ·  全岛先得 10 分胜','gray'),
  'tellraw @s '+msg('随时输入 /trigger jc 打开此菜单。','aqua')]
 func('menu',*ui)
@@ -66,7 +66,10 @@ func('second','scoreboard players set #clock jcStat 0',
  'execute as @a[tag=jc_here,tag=!jc_live] run title @s actionbar '+msg('江潮基地   ·   /trigger jc 选队   ·   /trigger jc set 9 回上海站','aqua'),
  *[f'execute unless entity @a[tag=jc_live] run scoreboard players set #{t}1 jcStat 0' for t,_,_ in roles],
  'execute positioned 12800 13 -2560 as @e[type=item,distance=..740,nbt={Item:{id:"minecraft:carrot_on_a_stick",tag:{JcDemo:1b}}}] run kill @s')
-func('cmd','execute if score @s jc matches 1 run function jc:menu',
+# Input is only accepted while the player holds an issued training item.
+for i in weapons:
+ obj(f'data/jc/item_modifiers/equip{i}.json',{'function':'minecraft:set_nbt','tag':'{JcType:'+str(i)+',CustomModelData:'+str(65107+i)+'}'})
+func('cmd',*[f'execute if entity @s[tag=jc_live,scores={{jc=5,jcDown=0,jcGun={i},jcAmmo=0..{w[1]-1},jcReload=0}}] if data entity @s SelectedItem.tag.JcDemo run function jc:reload' for i,w in weapons.items()],'execute if score @s jc matches 1 run function jc:menu',
  'execute if score @s jc matches 9 if entity @s[tag=!jc_here] run tellraw @s '+msg('你未进入演习岛。','gray'),
  'execute if score @s jc matches 9 if entity @s[tag=jc_here] run function jc:leave',
  'execute if score @s jc matches 8 run function jc:request',
@@ -90,7 +93,7 @@ func('common','scoreboard players set @s jcMode 0',
  'effect give @s resistance 4 4 true','effect give @s night_vision 13 0 true')
 func('visit','function jc:common','tp @s 12800.5 13 -2417.5 180 0','title @s title '+msg('江潮  ·  基地参观','gold'),
  'tellraw @s '+msg('你在指挥大厅南门。向北为 A 场和机场，向南为 B 场，西南侧为军港。/trigger jc set 9 返回上海站。'))
-gun="""minecraft:carrot_on_a_stick{JcDemo:1b,Unbreakable:1b,HideFlags:7,CustomModelData:65108,display:{Name:'{"text":"江潮  /  模拟枪","color":"aqua","italic":false}',Lore:['{"text":"右键开火  ·  潜行右键切枪","color":"yellow","italic":false}']}}"""
+gun="""minecraft:carrot_on_a_stick{JcDemo:1b,JcType:1,Unbreakable:1b,HideFlags:7,CustomModelData:65108,display:{Name:'{"text":"江潮  /  模拟枪","color":"aqua","italic":false}',Lore:['{"text":"左键开火  ·  右键开镜  ·  R 换弹  ·  潜行＋左键切枪","color":"yellow","italic":false}']}}"""
 func('join','function jc:common','tag @s add jc_live',
  'scoreboard players add #next jcID 1','scoreboard players operation @s jcID = #next jcID',
  'scoreboard players set @s jcPts 0','scoreboard players set @s jcGun 1',
@@ -98,7 +101,7 @@ func('join','function jc:common','tag @s add jc_live',
  *[f'execute if score @s jc matches {i}1..{i}2 run scoreboard players set @s jcMap {i}' for i in maps],
  *[f'execute if score @s jc matches {i}{v} run team join jc{t} @s' for i in maps for v,(t,c,lab) in enumerate(roles,1)],
  'give @s '+gun+' 1','function jc:spawn',
- 'tellraw @s '+msg('选中快捷栏的「江潮 / 模拟枪」  ·  右键开火  ·  潜行右键换枪  ·  自动装填','yellow'),
+ 'tellraw @s '+msg('选中快捷栏的「江潮 / 模拟枪」  ·  左键开火  ·  右键开镜  ·  R 装填  ·  潜行＋左键换枪','yellow'),
  'tellraw @s '+msg('全岛可通行，重生后短暂无敌，开火解除。/trigger jc set 9 退出。','gray'),
  'execute at @s run playsound minecraft:block.beacon.activate player @s ~ ~ ~ 0.7 1.5')
 func('spawn',*[f'scoreboard players set @s {s} {v}' for s,v in [('jcDown',0),('jcSafe',60),('jcHP',100),('jcCD',6),('jcSwitch',0),('jcReload',0),('jcUse',0),('jcDirty',1)]],
@@ -117,6 +120,7 @@ func('leave','function jc:release','tp @s -1116.5 1 -1034.5 180 -10','tellraw @s
 # The firing player is the executor throughout the ray, except the call on a hit.
 func('player',
  *[f'execute if score @s {key} matches 1.. run scoreboard players remove @s {key} 1' for key in ['jcSafe','jcCD','jcSwitch','jcReload']],
+ 'execute if score @s jcReload matches 10 run playsound jiangchao:seat player @a[distance=..12] ~ ~ ~ 0.65 1',
  'execute if score @s jcReload matches 1 run function jc:refill',
  'execute if score @s jcDown matches 1.. run function jc:recover',
  'execute if score @s jcDown matches 0 at @s run function jc:active',
@@ -134,6 +138,7 @@ func('active',
  'execute if entity @s[scores={jcUse=1..,jcShow=1,jcSwitch=0}] if predicate jc:crouch run function jc:switch',
  'execute if entity @s[scores={jcUse=1..,jcShow=1,jcAmmo=1..,jcCD=0,jcReload=0}] unless predicate jc:crouch run function jc:shoot',
  'execute if score @s jcAmmo matches 0 if score @s jcReload matches 0 run function jc:reload',
+ *[f'execute if entity @s[scores={{jcShow=1,jcGun={i}}}] unless data entity @s SelectedItem{{tag:{{JcType:{i}}}}} run item modify entity @s weapon.mainhand jc:equip{i}' for i in weapons],
  'function jc:display',
  'execute if score @s jcShow matches 1 run function jc:hud',
  'execute if score @s jcShow matches 0 run title @s actionbar '+js(['',score('@s','jcHP'),text(' HP   ·   选中「江潮 / 模拟枪」   ·   /trigger jc set 9 退出','yellow')]))
@@ -144,11 +149,11 @@ func('switch','scoreboard players add @s jcGun 1','execute if score @s jcGun mat
  'scoreboard players set @s jcSwitch 12','scoreboard players set @s jcCD 12',
  'scoreboard players set @s jcAmmo 0','scoreboard players set @s jcReload 9',
  'scoreboard players set @s jcDirty 1',
- 'playsound minecraft:item.armor.equip_iron player @s ~ ~ ~ 0.7 1.2')
+ 'playsound jiangchao:swap player @a[distance=..12] ~ ~ ~ 0.6 1')
 func('fill',*[f'execute if score @s jcGun matches {i} run scoreboard players set @s jcAmmo {w[1]}' for i,w in weapons.items()])
-func('refill','function jc:fill','playsound minecraft:item.crossbow.loading_end player @s ~ ~ ~ 0.7 1.5')
+func('refill','function jc:fill','playsound jiangchao:lock player @a[distance=..12] ~ ~ ~ 0.55 1')
 func('reload',*[f'execute if score @s jcGun matches {i} run scoreboard players set @s jcReload {w[4]}' for i,w in weapons.items()],
- 'playsound minecraft:item.crossbow.loading_start player @s ~ ~ ~ 0.7 1.1')
+ 'playsound jiangchao:release player @a[distance=..12] ~ ~ ~ 0.65 1')
 func('shoot','scoreboard players set @s jcSafe 0','scoreboard players remove @s jcAmmo 1',
  'tag @s add jc_firing',
  *[f'execute if score @s jcGun matches {i} run function jc:gun/{i}' for i in weapons],
@@ -157,8 +162,7 @@ func('shoot','scoreboard players set @s jcSafe 0','scoreboard players remove @s 
 for i,(name,clip,hit,cd,load,dist,color,pitch) in weapons.items():
  func(f'gun/{i}',f'scoreboard players set @s jcCD {cd}',f'scoreboard players set #ray jcStat {dist}',
   f'scoreboard players set #damage jcStat {hit}',
-  f'playsound minecraft:entity.firework_rocket.blast player @a[distance=..52] ~ ~ ~ 0.85 {pitch}',
-  f'playsound minecraft:item.crossbow.shoot player @a[distance=..42] ~ ~ ~ 0.9 {pitch}',
+  f'playsound jiangchao:shot{i} player @a[distance=..64] ~ ~ ~ 3.5 1',
   'execute anchored eyes run particle minecraft:flame ^-0.26 ^-0.22 ^1.25 0.02 0.02 0.02 0.012 4 force @a[distance=..44]',
   'execute anchored eyes run particle minecraft:smoke ^-0.26 ^-0.22 ^1.25 0.05 0.05 0.05 0.008 3 normal @a[distance=..44]')
 func('ray',
@@ -205,56 +209,36 @@ def bar(k):
 def hud(gun,mp,k,loading):
  name,clip,*other=weapons[gun]
  return js(['',*bar(k),text(' ','white'),score('@s','jcHP'),text(' HP   ','gray'),text(name,other[-2] if other[-2]!='orange' else 'gold'),
-  *([text('   装填中…','yellow')] if loading else [text('  ','gray'),score('@s','jcAmmo'),text('/'+str(clip),'gray')]),
+  text('  ','gray'),score('@s','jcAmmo'),text('/'+str(clip),'gray'),
+  *([text('  装填 ','yellow'),score('@s','jcReload'),text('t','gray')] if loading else []),
   text('    红 ','red'),score('#R1'),text('  /  蓝 ','aqua'),score('#B1')])
 func('hud',*[f'execute if entity @s[scores={{jcMap={mp},jcGun={g}}}] run function jc:hud/{mp}_{g}' for mp in maps for g in weapons])
 for mp in maps:
  for g in weapons:
   func(f'hud/{mp}_{g}',*[f'execute if score @s jcHP matches {k*10-9}..{k*10} if score @s jcReload matches {"1.." if r else "0"} run title @s actionbar '+hud(g,mp,k,r) for k in range(1,11) for r in (0,1)])
-# Vanilla display entities form a small 3D prop and a floating health gauge.
+# Retire any stale legacy prop entities. Health gauges are shared by all clients.
 for kind,tag,fn in [('block_display','jc_fx','clean'),('text_display','jc_label','cleanlabel')]:
  sel=f'@e[type={kind},tag={tag}]'
  func(fn,f'scoreboard players add {sel} jcFX 1',f'kill @e[type={kind},tag={tag},scores={{jcFX=8..}}]')
 func('display',
  'scoreboard players operation #now jcID = @s jcID',
- 'scoreboard players set #seen jcFX 0',
  'scoreboard players set #label jcFX 0',
  'execute unless score @s jcPrev = @s jcGun run scoreboard players set @s jcDirty 1',
  'execute if score @s jcDirty matches 1 run function jc:redo',
- 'execute if score @s jcShow matches 1 anchored eyes positioned ^-0.27 ^-0.26 ^0.40 anchored feet as @e[type=block_display,tag=jc_fx,distance=..14] if score @s jcID = #now jcID run function jc:movegun',
- 'execute if score @s jcShow matches 1 if score #seen jcFX matches 0 anchored eyes positioned ^-0.27 ^-0.26 ^0.40 anchored feet run function jc:model',
  'execute positioned ~ ~2.58 ~ as @e[type=text_display,tag=jc_label,distance=..14] if score @s jcID = #now jcID run function jc:movelabel',
  'execute if score #label jcFX matches 0 run function jc:gauge')
 func('redo',
  'execute as @e[type=text_display,tag=jc_label,distance=..14] if score @s jcID = #now jcID run kill @s',
  'execute unless score @s jcPrev = @s jcGun as @e[type=block_display,tag=jc_fx,distance=..14] if score @s jcID = #now jcID run kill @s',
  'scoreboard players operation @s jcPrev = @s jcGun','scoreboard players set @s jcDirty 0')
-func('movegun','tp @s ~ ~ ~ ~ ~','scoreboard players set @s jcFX 0','scoreboard players set #seen jcFX 1')
 func('movelabel','tp @s ~ ~ ~','scoreboard players set @s jcFX 0','scoreboard players set #label jcFX 1')
-def part(b,x,y,z,dx,dy,dz):
- v=lambda arr:'['+','.join(str(a)+'f' for a in arr)+']'
- return 'summon minecraft:block_display ~ ~ ~ {Tags:["jc_fx","jc_fresh"],view_range:0.7f,shadow_radius:0f,block_state:{Name:"minecraft:'+b+'"},transformation:{translation:'+v([x,y,z])+',scale:'+v([dx,dy,dz])+',left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}'
-for g,band in enumerate(['orange_concrete','light_blue_concrete','quartz_block'],1):
- length=[.31,.45,.66][g-1]
- func(f'prop/{g}',
-  part('gray_concrete',-.067,-.062,-.24,.134,.125,.58),
-  part('black_concrete',-.042,-.032,.30,.084,.076,length),
-  part(band,-.076,-.069,.065,.152,.146,.15),
-  part('black_concrete',-.05,-.25,-.1,.10,.20,.116),
-  part('black_concrete',-.048,.07,-.155,.096,.093,.31 if g==3 else .09),
-  part('cyan_stained_glass' if g==2 else 'yellow_concrete',-.034,.079,-.171,.068,.067,.022),
-  part(band,-.06,-.049,.26+length,.12,.11,.062))
-func('model',*[f'execute if score @s jcGun matches {i} run function jc:prop/{i}' for i in weapons],
- 'execute as @e[type=block_display,tag=jc_fresh,distance=..1] run scoreboard players operation @s jcID = #now jcID',
- 'execute as @e[type=block_display,tag=jc_fresh,distance=..1] run function jc:movegun',
- 'tag @e[type=block_display,tag=jc_fresh,distance=..1] remove jc_fresh')
 gauge=[]
 for k in range(1,11):
  for t,c,lab in roles:
   s=js(['',text(lab+'  ','red' if t=='R' else 'aqua'),*bar(k)])
   gauge.append(f'execute if entity @s[team=jc{t},scores={{jcHP={k*10-9}..{k*10}}}] run summon text_display ~ ~2.58 ~ '+'''{Tags:["jc_label","jc_new"],text:'%s',billboard:"center",alignment:"center",background:1107296256,shadow:1b,view_range:0.8f,transformation:{scale:[0.65f,0.65f,0.65f],translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}'''%s)
 func('gauge',*gauge,'execute as @e[type=text_display,tag=jc_new,distance=..4] run scoreboard players operation @s jcID = #now jcID','tag @e[type=text_display,tag=jc_new,distance=..4] remove jc_new')
-func('check','execute if data storage jc:state ready run tellraw @s '+msg('JC / 已加载  ·  3 张对抗地图  ·  /trigger jc','green'))
+func('check','execute if data storage jc:state ready run tellraw @s '+msg('JC / 2.0 已加载  ·  3 张对抗地图  ·  /trigger jc','green'))
 # Idle overhead and replay validation
 for key,data in files.items():
  if key.endswith('.mcfunction'):
