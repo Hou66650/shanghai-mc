@@ -1,0 +1,1 @@
+execute unless data storage arm651:test done if entity @a[tag=jc_test_red,tag=jc_live,team=jcR,scores={jcMap=3},limit=1] if entity @a[tag=jc_test_blue,tag=jc_live,team=jcB,scores={jcMap=3},limit=1] run function arm651:line
