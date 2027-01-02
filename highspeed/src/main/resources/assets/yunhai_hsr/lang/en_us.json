@@ -6,5 +6,6 @@
   "item.yunhai_hsr.station_component": "Station and Platform Component",
   "item.yunhai_hsr.route_planner": "Route Planner",
   "item.yunhai_hsr.dispatch_tool": "Switch and Dispatch Controller",
-  "item.yunhai_hsr.crh380a_spawner": "CRH380A Eight-Car Train"
+  "item.yunhai_hsr.crh380a_spawner": "CRH380A Eight-Car Train",
+  "tooltip.yunhai_hsr.route_planner": "Select two endpoints to build; use in air to toggle ground/elevated mode"
 }

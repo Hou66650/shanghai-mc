@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "yunhai_hsr:block/catenary",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "yunhai_hsr:block/catenary",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "yunhai_hsr:block/catenary",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "yunhai_hsr:block/catenary",
+      "y": 270
+    }
+  }
+}

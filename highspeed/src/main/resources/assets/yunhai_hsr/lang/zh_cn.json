@@ -6,5 +6,6 @@
   "item.yunhai_hsr.station_component": "车站与站台部件",
   "item.yunhai_hsr.route_planner": "线路规划器",
   "item.yunhai_hsr.dispatch_tool": "道岔与调度控制器",
-  "item.yunhai_hsr.crh380a_spawner": "CRH380A 八编组列车"
+  "item.yunhai_hsr.crh380a_spawner": "CRH380A 八编组列车",
+  "tooltip.yunhai_hsr.route_planner": "右键两个轨道端点自动铺线；右键空气切换地面／高架模式"
 }

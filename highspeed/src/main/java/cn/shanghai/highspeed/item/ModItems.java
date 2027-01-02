@@ -1,8 +1,10 @@
 package cn.shanghai.highspeed.item;
 
 import cn.shanghai.highspeed.YunhaiHsrMod;
+import cn.shanghai.highspeed.rail.ModBlocks;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -12,13 +14,13 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 public final class ModItems {
-    public static final Item TRACK_COMPONENT = register("track_component");
-    public static final Item BRIDGE_COMPONENT = register("bridge_component");
-    public static final Item CATENARY_COMPONENT = register("catenary_component");
-    public static final Item STATION_COMPONENT = register("station_component");
-    public static final Item ROUTE_PLANNER = register("route_planner");
-    public static final Item DISPATCH_TOOL = register("dispatch_tool");
-    public static final Item CRH380A_SPAWNER = register("crh380a_spawner");
+    public static final Item TRACK_COMPONENT = register("track_component", new BlockItem(ModBlocks.TRACK, new FabricItemSettings()));
+    public static final Item BRIDGE_COMPONENT = register("bridge_component", new BlockItem(ModBlocks.BRIDGE, new FabricItemSettings()));
+    public static final Item CATENARY_COMPONENT = register("catenary_component", new BlockItem(ModBlocks.CATENARY, new FabricItemSettings()));
+    public static final Item STATION_COMPONENT = register("station_component", new BlockItem(ModBlocks.STATION_TRACK, new FabricItemSettings()));
+    public static final Item ROUTE_PLANNER = register("route_planner", new RoutePlannerItem(new FabricItemSettings()));
+    public static final Item DISPATCH_TOOL = register("dispatch_tool", new DispatchToolItem(new FabricItemSettings()));
+    public static final Item CRH380A_SPAWNER = register("crh380a_spawner", new Item(new FabricItemSettings().maxCount(1)));
 
     public static final ItemGroup ITEM_GROUP = Registry.register(
             Registries.ITEM_GROUP,
@@ -38,9 +40,8 @@ public final class ModItems {
                     .build()
     );
 
-    private static Item register(String name) {
-        return Registry.register(Registries.ITEM, new Identifier(YunhaiHsrMod.MOD_ID, name),
-                new Item(new FabricItemSettings().maxCount(64)));
+    private static Item register(String name, Item item) {
+        return Registry.register(Registries.ITEM, new Identifier(YunhaiHsrMod.MOD_ID, name), item);
     }
 
     public static void register() {

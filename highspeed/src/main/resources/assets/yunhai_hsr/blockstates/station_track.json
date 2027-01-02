@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "facing=north,slope=flat": {
+      "model": "yunhai_hsr:block/station_track",
+      "y": 0
+    },
+    "facing=north,slope=ascending": {
+      "model": "yunhai_hsr:block/track_ascending",
+      "y": 0
+    },
+    "facing=north,slope=descending": {
+      "model": "yunhai_hsr:block/track_descending",
+      "y": 0
+    },
+    "facing=east,slope=flat": {
+      "model": "yunhai_hsr:block/station_track",
+      "y": 90
+    },
+    "facing=east,slope=ascending": {
+      "model": "yunhai_hsr:block/track_ascending",
+      "y": 90
+    },
+    "facing=east,slope=descending": {
+      "model": "yunhai_hsr:block/track_descending",
+      "y": 90
+    },
+    "facing=south,slope=flat": {
+      "model": "yunhai_hsr:block/station_track",
+      "y": 180
+    },
+    "facing=south,slope=ascending": {
+      "model": "yunhai_hsr:block/track_ascending",
+      "y": 180
+    },
+    "facing=south,slope=descending": {
+      "model": "yunhai_hsr:block/track_descending",
+      "y": 180
+    },
+    "facing=west,slope=flat": {
+      "model": "yunhai_hsr:block/station_track",
+      "y": 270
+    },
+    "facing=west,slope=ascending": {
+      "model": "yunhai_hsr:block/track_ascending",
+      "y": 270
+    },
+    "facing=west,slope=descending": {
+      "model": "yunhai_hsr:block/track_descending",
+      "y": 270
+    }
+  }
+}
