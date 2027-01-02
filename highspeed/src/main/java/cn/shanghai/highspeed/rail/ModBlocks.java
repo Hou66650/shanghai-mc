@@ -10,6 +10,7 @@ import net.minecraft.util.Identifier;
 
 public final class ModBlocks {
     public static final TrackBlock TRACK = register("track", new TrackBlock(FabricBlockSettings.create().mapColor(MapColor.GRAY).strength(2.0f)));
+    public static final TrackBlock CURVE_TRACK = register("curve_track", new TrackBlock(FabricBlockSettings.create().mapColor(MapColor.GRAY).strength(2.0f)));
     public static final BridgeBlock BRIDGE = register("bridge", new BridgeBlock(FabricBlockSettings.create().mapColor(MapColor.LIGHT_GRAY).strength(3.0f)));
     public static final CatenaryBlock CATENARY = register("catenary", new CatenaryBlock(FabricBlockSettings.create().mapColor(MapColor.IRON_GRAY).strength(1.5f)));
     public static final StationTrackBlock STATION_TRACK = register("station_track", new StationTrackBlock(FabricBlockSettings.create().mapColor(MapColor.GRAY).strength(2.0f)));

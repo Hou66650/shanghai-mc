@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import math
 import random
 from PIL import Image, ImageDraw
 
@@ -54,7 +55,24 @@ def track_elements(rotation=None, station=False):
         ])
     return e
 
+def curve_elements():
+    e = []
+    # North-east quarter circle. Other quadrants rotate this blockstate.
+    for i in range(49):
+        angle = 3.141592653589793 - i * 3.141592653589793 / 96
+        x = 16 + 8 * math.cos(angle)
+        z = 8 * math.sin(angle)
+        e.append(element([x - 2.6, 0, z - 2.6], [x + 2.6, 2, z + 2.6], '#ballast'))
+        if i % 3 == 0:
+            e.append(element([x - 1.3, 2, z - 1.3], [x + 1.3, 3, z + 1.3], '#sleeper'))
+        for radius in (3.75, 12.25):
+            rx = 16 + radius * math.cos(angle)
+            rz = radius * math.sin(angle)
+            e.append(element([rx - .38, 3, rz - .38], [rx + .38, 4.4, rz + .38], '#steel'))
+    return e
+
 save_model('track', track_elements())
+save_model('curve_track', curve_elements())
 save_model('track_ascending', track_elements(45))
 save_model('track_descending', track_elements(-45))
 save_model('station_track', track_elements(station=True))
@@ -73,12 +91,16 @@ for block, prefix in (('track', 'track'), ('station_track', 'station_track')):
             variants[f'facing={facing},slope={slope}'] = {'model': f'yunhai_hsr:block/{model}', 'y': y}
     write_json(NS / 'models' / 'block' / f'{prefix}_unused.json', {'parent': 'yunhai_hsr:block/track'}) if False else None
     write_json(NS / 'blockstates' / f'{block}.json', {'variants': variants})
+write_json(NS / 'blockstates' / 'curve_track.json', {'variants': {
+    f'facing={facing},slope={slope}': {'model': 'yunhai_hsr:block/curve_track', 'y': y}
+    for facing, y in rotations.items() for slope in ('flat', 'ascending', 'descending')
+}})
 for block in ('bridge', 'catenary'):
     write_json(NS / 'blockstates' / f'{block}.json', {
         'variants': {f'facing={facing}': {'model': f'yunhai_hsr:block/{block}', 'y': y} for facing, y in rotations.items()}
     })
 
-for item, model in (('track_component', 'track'), ('station_component', 'station_track')):
+for item, model in (('track_component', 'track'), ('curve_track_component', 'curve_track'), ('station_component', 'station_track')):
     write_json(NS / 'models' / 'item' / f'{item}.json', {'parent': f'yunhai_hsr:block/{model}'})
 for item in ('bridge_component', 'catenary_component', 'route_planner', 'dispatch_tool', 'crh380a_spawner'):
     write_json(NS / 'models' / 'item' / f'{item}.json', {
@@ -91,7 +113,7 @@ for item in ('route_planner', 'dispatch_tool', 'crh380a_spawner'):
         'textures': {'layer0': f'yunhai_hsr:item/{item}'}
     })
 
-for block, item in (('track', 'track_component'), ('bridge', 'bridge_component'), ('catenary', 'catenary_component'), ('station_track', 'station_component')):
+for block, item in (('track', 'track_component'), ('curve_track', 'curve_track_component'), ('bridge', 'bridge_component'), ('catenary', 'catenary_component'), ('station_track', 'station_component')):
     write_json(RES / 'data' / 'yunhai_hsr' / 'loot_tables' / 'blocks' / f'{block}.json', {
         'type': 'minecraft:block',
         'pools': [{

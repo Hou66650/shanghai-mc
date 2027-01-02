@@ -1,11 +1,13 @@
 {
   "itemGroup.yunhai_hsr.main": "云海高铁",
   "item.yunhai_hsr.track_component": "CRH 标准轨道",
+  "item.yunhai_hsr.curve_track_component": "CRH 90° 弯轨",
   "item.yunhai_hsr.bridge_component": "双线高架桥段",
   "item.yunhai_hsr.catenary_component": "接触网支柱",
   "item.yunhai_hsr.station_component": "车站与站台部件",
   "item.yunhai_hsr.route_planner": "线路规划器",
   "item.yunhai_hsr.dispatch_tool": "道岔与调度控制器",
   "item.yunhai_hsr.crh380a_spawner": "CRH380A 八编组列车",
+  "tooltip.yunhai_hsr.crh380a_spawner": "右键平地或轨道放置；持本物品右键车厢拆除整列，空手右键乘坐",
   "tooltip.yunhai_hsr.route_planner": "右键两个轨道端点自动铺线；右键空气切换地面／高架模式"
 }

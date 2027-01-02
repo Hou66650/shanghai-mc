@@ -1,11 +1,13 @@
 {
   "itemGroup.yunhai_hsr.main": "Yunhai High-Speed Rail",
   "item.yunhai_hsr.track_component": "CRH Standard Track",
+  "item.yunhai_hsr.curve_track_component": "CRH 90-Degree Curved Track",
   "item.yunhai_hsr.bridge_component": "Double-Track Viaduct Section",
   "item.yunhai_hsr.catenary_component": "Catenary Mast",
   "item.yunhai_hsr.station_component": "Station and Platform Component",
   "item.yunhai_hsr.route_planner": "Route Planner",
   "item.yunhai_hsr.dispatch_tool": "Switch and Dispatch Controller",
   "item.yunhai_hsr.crh380a_spawner": "CRH380A Eight-Car Train",
+  "tooltip.yunhai_hsr.crh380a_spawner": "Place on ground or track; hold this item and right-click a car to remove the whole consist",
   "tooltip.yunhai_hsr.route_planner": "Select two endpoints to build; use in air to toggle ground/elevated mode"
 }

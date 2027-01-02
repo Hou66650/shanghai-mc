@@ -42,6 +42,7 @@ public final class HsrCarEntity extends Entity {
     private UUID leadUuid;
     private BlockPos currentTrack;
     private BlockPos previousTrack;
+    private boolean freeStanding;
     private double progress;
     private double speed;
     private int dwellTicks;
@@ -73,6 +74,7 @@ public final class HsrCarEntity extends Entity {
         dataTracker.set(CAR_INDEX, carIndex);
         dataTracker.set(LEAD, carIndex == 0);
         currentTrack = track;
+        freeStanding = track == null;
         previousTrack = null;
         progress = 0;
     }
@@ -113,6 +115,11 @@ public final class HsrCarEntity extends Entity {
     }
 
     private void tickLead() {
+        if (freeStanding) {
+            speed = 0;
+            recordHistory();
+            return;
+        }
         if (currentTrack == null) currentTrack = BlockPos.ofFloored(getPos());
         ServerWorld world = (ServerWorld) getWorld();
         if (dwellTicks > 0) {
@@ -169,10 +176,8 @@ public final class HsrCarEntity extends Entity {
             }
         }
         BlockPos target = next.orElse(currentTrack);
-        Vec3d from = Vec3d.ofCenter(currentTrack);
-        Vec3d to = Vec3d.ofCenter(target);
-        setPosition(from.lerp(to, MathHelper.clamp(progress, 0, 1)));
-        updateRotation(currentTrack, target);
+        setPosition(RailNetwork.position(world, currentTrack, previousTrack, target, progress));
+        updateRotation(world, currentTrack, previousTrack, target);
         recordHistory();
     }
 
@@ -195,10 +200,17 @@ public final class HsrCarEntity extends Entity {
         setPitch(value.pitch());
     }
 
-    private void updateRotation(BlockPos from, BlockPos to) {
-        double dx = to.getX() - from.getX();
-        double dy = to.getY() - from.getY();
-        double dz = to.getZ() - from.getZ();
+    private void updateRotation(ServerWorld world, BlockPos current, BlockPos previous, BlockPos next) {
+        double amount = MathHelper.clamp(progress, 0, 1);
+        Vec3d from = RailNetwork.position(world, current, previous, next, amount);
+        Vec3d to = RailNetwork.position(world, current, previous, next, Math.min(1, amount + .01));
+        if (from.squaredDistanceTo(to) < .000001 && amount > .01) {
+            to = from;
+            from = RailNetwork.position(world, current, previous, next, amount - .01);
+        }
+        double dx = to.x - from.x;
+        double dy = to.y - from.y;
+        double dz = to.z - from.z;
         if (Math.abs(dx) + Math.abs(dz) > 0) {
             setYaw((float) (MathHelper.atan2(dz, dx) * 180.0 / Math.PI) - 90.0f);
         }
@@ -309,6 +321,18 @@ public final class HsrCarEntity extends Entity {
 
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
+        if (player.getStackInHand(hand).isOf(ModItems.CRH380A_SPAWNER)) {
+            if (!getWorld().isClient && getWorld() instanceof ServerWorld world) {
+                List<HsrCarEntity> cars = consist(world);
+                cars.forEach(car -> {
+                    car.stopRiding();
+                    car.getPassengerList().forEach(Entity::stopRiding);
+                    car.discard();
+                });
+                player.sendMessage(Text.literal("已拆除整列 CRH380A，共 " + cars.size() + " 节车厢。"), true);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
         if (player.getStackInHand(hand).isOf(ModItems.DISPATCH_TOOL)) {
             if (!getWorld().isClient) {
                 HsrCarEntity lead = isLead() ? this : resolveLead();
@@ -344,6 +368,7 @@ public final class HsrCarEntity extends Entity {
         dataTracker.set(AUTOMATIC, nbt.getBoolean("Automatic"));
         if (nbt.contains("Track")) currentTrack = BlockPos.fromLong(nbt.getLong("Track"));
         if (nbt.contains("Previous")) previousTrack = BlockPos.fromLong(nbt.getLong("Previous"));
+        freeStanding = nbt.contains("FreeStanding") ? nbt.getBoolean("FreeStanding") : currentTrack == null;
         progress = nbt.getDouble("Progress");
         speed = nbt.getDouble("Speed");
         dwellTicks = nbt.getInt("Dwell");
@@ -360,6 +385,7 @@ public final class HsrCarEntity extends Entity {
         nbt.putBoolean("Automatic", isAutomatic());
         if (currentTrack != null) nbt.putLong("Track", currentTrack.asLong());
         if (previousTrack != null) nbt.putLong("Previous", previousTrack.asLong());
+        nbt.putBoolean("FreeStanding", freeStanding);
         nbt.putDouble("Progress", progress);
         nbt.putDouble("Speed", speed);
         nbt.putInt("Dwell", dwellTicks);

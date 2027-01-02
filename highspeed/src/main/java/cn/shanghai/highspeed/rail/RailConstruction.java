@@ -36,8 +36,10 @@ public final class RailConstruction {
                 skipped++;
                 continue;
             }
-            Block block = existing.getBlock() instanceof StationTrackBlock ? ModBlocks.STATION_TRACK : ModBlocks.TRACK;
-            world.setBlockState(pos, block.getDefaultState().with(TrackBlock.FACING, facing).with(TrackBlock.SLOPE, slope));
+            if (existing.getBlock() != ModBlocks.CURVE_TRACK) {
+                Block block = existing.getBlock() instanceof StationTrackBlock ? ModBlocks.STATION_TRACK : ModBlocks.TRACK;
+                world.setBlockState(pos, block.getDefaultState().with(TrackBlock.FACING, facing).with(TrackBlock.SLOPE, slope));
+            }
             placed++;
             if (elevated && world.getBlockState(pos.down()).isAir()) {
                 world.setBlockState(pos.down(), ModBlocks.BRIDGE.getDefaultState().with(BridgeBlock.FACING, facing));

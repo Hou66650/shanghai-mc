@@ -15,6 +15,7 @@ import net.minecraft.util.Identifier;
 
 public final class ModItems {
     public static final Item TRACK_COMPONENT = register("track_component", new BlockItem(ModBlocks.TRACK, new FabricItemSettings()));
+    public static final Item CURVE_TRACK_COMPONENT = register("curve_track_component", new BlockItem(ModBlocks.CURVE_TRACK, new FabricItemSettings()));
     public static final Item BRIDGE_COMPONENT = register("bridge_component", new BlockItem(ModBlocks.BRIDGE, new FabricItemSettings()));
     public static final Item CATENARY_COMPONENT = register("catenary_component", new BlockItem(ModBlocks.CATENARY, new FabricItemSettings()));
     public static final Item STATION_COMPONENT = register("station_component", new BlockItem(ModBlocks.STATION_TRACK, new FabricItemSettings()));
@@ -30,6 +31,7 @@ public final class ModItems {
                     .icon(() -> new ItemStack(CRH380A_SPAWNER))
                     .entries((context, entries) -> {
                         entries.add(TRACK_COMPONENT);
+                        entries.add(CURVE_TRACK_COMPONENT);
                         entries.add(BRIDGE_COMPONENT);
                         entries.add(CATENARY_COMPONENT);
                         entries.add(STATION_COMPONENT);
