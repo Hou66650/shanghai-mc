@@ -20,7 +20,7 @@ public final class ModItems {
     public static final Item STATION_COMPONENT = register("station_component", new BlockItem(ModBlocks.STATION_TRACK, new FabricItemSettings()));
     public static final Item ROUTE_PLANNER = register("route_planner", new RoutePlannerItem(new FabricItemSettings()));
     public static final Item DISPATCH_TOOL = register("dispatch_tool", new DispatchToolItem(new FabricItemSettings()));
-    public static final Item CRH380A_SPAWNER = register("crh380a_spawner", new Item(new FabricItemSettings().maxCount(1)));
+    public static final Item CRH380A_SPAWNER = register("crh380a_spawner", new TrainSpawnerItem(new FabricItemSettings()));
 
     public static final ItemGroup ITEM_GROUP = Registry.register(
             Registries.ITEM_GROUP,

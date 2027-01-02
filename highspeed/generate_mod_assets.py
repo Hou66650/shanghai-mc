@@ -145,6 +145,11 @@ d.line((0, 32, 63, 32), fill=(174, 211, 222, 100), width=1)
 glass.save(NS / 'textures' / 'block' / 'noise_glass.png')
 textures.append(glass)
 
+entity_texture = Image.new('RGBA', (64, 64), (255, 255, 255, 255))
+entity_path = NS / 'textures' / 'entity' / 'crh380a.png'
+entity_path.parent.mkdir(parents=True, exist_ok=True)
+entity_texture.save(entity_path)
+
 icons = []
 for name in ('route_planner', 'dispatch_tool', 'crh380a_spawner'):
     im = Image.new('RGBA', (64, 64), (0, 0, 0, 0))

@@ -3,6 +3,7 @@ package cn.shanghai.highspeed.rail;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
@@ -47,6 +48,35 @@ public final class RailNetwork {
         BlockPos selected = candidates.get(Math.floorMod(index + 1, candidates.size()));
         SwitchState.get(world).select(junction, selected);
         return Optional.of(selected);
+    }
+
+    public static Optional<TrackPoint> pointBehind(ServerWorld world, BlockPos start, BlockPos preferredForward, double distance) {
+        List<BlockPos> path = new ArrayList<>();
+        BlockPos current = start;
+        BlockPos previous = preferredForward;
+        for (int i = 0; i < 256; i++) {
+            path.add(current);
+            Optional<BlockPos> next = next(world, current, previous);
+            if (next.isEmpty()) break;
+            previous = current;
+            current = next.get();
+        }
+        if (distance == 0) return Optional.of(new TrackPoint(Vec3d.ofCenter(start), start));
+        double traversed = 0;
+        for (int i = 1; i < path.size(); i++) {
+            Vec3d from = Vec3d.ofCenter(path.get(i - 1));
+            Vec3d to = Vec3d.ofCenter(path.get(i));
+            double segment = from.distanceTo(to);
+            if (traversed + segment >= distance) {
+                double amount = (distance - traversed) / segment;
+                return Optional.of(new TrackPoint(from.lerp(to, amount), path.get(i - 1)));
+            }
+            traversed += segment;
+        }
+        return Optional.empty();
+    }
+
+    public record TrackPoint(Vec3d position, BlockPos node) {
     }
 
     private RailNetwork() {
