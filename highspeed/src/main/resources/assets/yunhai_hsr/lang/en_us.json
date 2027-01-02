@@ -1,0 +1,10 @@
+{
+  "itemGroup.yunhai_hsr.main": "Yunhai High-Speed Rail",
+  "item.yunhai_hsr.track_component": "CRH Standard Track",
+  "item.yunhai_hsr.bridge_component": "Double-Track Viaduct Section",
+  "item.yunhai_hsr.catenary_component": "Catenary Mast",
+  "item.yunhai_hsr.station_component": "Station and Platform Component",
+  "item.yunhai_hsr.route_planner": "Route Planner",
+  "item.yunhai_hsr.dispatch_tool": "Switch and Dispatch Controller",
+  "item.yunhai_hsr.crh380a_spawner": "CRH380A Eight-Car Train"
+}

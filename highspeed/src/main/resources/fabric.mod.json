@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "yunhai_hsr",
+  "version": "${version}",
+  "name": "Yunhai High-Speed Railway",
+  "description": "CRH380A trains, modular railway construction, driving and automatic dispatching.",
+  "authors": ["Shanghai MC contributors"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "icon": "assets/yunhai_hsr/icon.png",
+  "entrypoints": {
+    "main": ["cn.shanghai.highspeed.YunhaiHsrMod"],
+    "client": ["cn.shanghai.highspeed.client.YunhaiHsrClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
