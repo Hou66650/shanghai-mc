@@ -1,6 +1,7 @@
 package cn.shanghai.highspeed;
 
 import cn.shanghai.highspeed.item.ModItems;
+import cn.shanghai.highspeed.rail.ModBlockEntities;
 import cn.shanghai.highspeed.rail.ModBlocks;
 import cn.shanghai.highspeed.train.HsrNetworking;
 import cn.shanghai.highspeed.train.ModEntities;
@@ -15,6 +16,7 @@ public final class YunhaiHsrMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModBlocks.register();
+        ModBlockEntities.register();
         ModEntities.register();
         ModItems.register();
         HsrNetworking.register();

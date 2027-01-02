@@ -31,6 +31,15 @@ def install_mod(instance: Path, world_name: str, dry_run: bool = False) -> None:
         return
 
     target.parent.mkdir(parents=True, exist_ok=True)
+    # Never leave two jars with the same mod id active in the instance.
+    for old_jar in target.parent.glob('yunhai-hsr-*.jar'):
+        if old_jar == target:
+            continue
+        retired = old_jar.with_name(old_jar.name + '.disabled')
+        if retired.exists():
+            raise FileExistsError(f'Retired jar backup already exists: {retired}')
+        old_jar.rename(retired)
+        print(f'Previous mod disabled; file retained: {retired.name}')
     shutil.copy2(jar, target)
     if legacy.exists():
         try:

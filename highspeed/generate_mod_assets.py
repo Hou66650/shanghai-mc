@@ -59,26 +59,10 @@ save_model('track_ascending', track_elements(45))
 save_model('track_descending', track_elements(-45))
 save_model('station_track', track_elements(station=True))
 
-save_model('bridge', [
-    element([-8, 8, 0], [24, 12, 16], '#concrete'),
-    element([0, 2, 0], [16, 8, 16], '#concrete'),
-    element([-8, 12, 0], [-7, 24, 16], '#glass'),
-    element([23, 12, 0], [24, 24, 16], '#glass'),
-    element([-8, 24, 0], [-7, 25, 16], '#steel'),
-    element([23, 24, 0], [24, 25, 16], '#steel'),
-    element([6, -64, 6], [10, 2, 10], '#concrete'),
-    element([3, -2, 3], [13, 2, 13], '#concrete')
-])
-
-save_model('catenary', [
-    element([1, 0, 7], [2.5, 96, 9], '#steel'),
-    element([0, 0, 6], [4, 2, 10], '#concrete'),
-    element([1, 74, 7], [15, 76, 9], '#steel'),
-    element([2, 65, 7.5], [13, 66, 8.5], '#steel'),
-    element([11, 68, 7], [12, 75, 9], '#white'),
-    element([7.5, 69, 0], [8.5, 70, 16], '#steel'),
-    element([7.5, 70, 7], [8.5, 75, 9], '#steel')
-])
+# These two blocks use invisible baked models. Their full-size geometry is
+# rendered by block entity renderers; JSON elements cannot exceed -16..32.
+save_model('bridge', [])
+save_model('catenary', [])
 
 rotations = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 for block, prefix in (('track', 'track'), ('station_track', 'station_track')):
@@ -94,8 +78,13 @@ for block in ('bridge', 'catenary'):
         'variants': {f'facing={facing}': {'model': f'yunhai_hsr:block/{block}', 'y': y} for facing, y in rotations.items()}
     })
 
-for item, model in (('track_component', 'track'), ('bridge_component', 'bridge'), ('catenary_component', 'catenary'), ('station_component', 'station_track')):
+for item, model in (('track_component', 'track'), ('station_component', 'station_track')):
     write_json(NS / 'models' / 'item' / f'{item}.json', {'parent': f'yunhai_hsr:block/{model}'})
+for item in ('bridge_component', 'catenary_component', 'route_planner', 'dispatch_tool', 'crh380a_spawner'):
+    write_json(NS / 'models' / 'item' / f'{item}.json', {
+        'parent': 'minecraft:item/generated',
+        'textures': {'layer0': f'yunhai_hsr:item/{item}'}
+    })
 for item in ('route_planner', 'dispatch_tool', 'crh380a_spawner'):
     write_json(NS / 'models' / 'item' / f'{item}.json', {
         'parent': 'minecraft:item/generated',
@@ -149,9 +138,10 @@ entity_texture = Image.new('RGBA', (64, 64), (255, 255, 255, 255))
 entity_path = NS / 'textures' / 'entity' / 'crh380a.png'
 entity_path.parent.mkdir(parents=True, exist_ok=True)
 entity_texture.save(entity_path)
+entity_texture.save(NS / 'textures' / 'entity' / 'structures.png')
 
 icons = []
-for name in ('route_planner', 'dispatch_tool', 'crh380a_spawner'):
+for name in ('route_planner', 'dispatch_tool', 'crh380a_spawner', 'bridge_component', 'catenary_component'):
     im = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     if name == 'crh380a_spawner':
@@ -159,6 +149,19 @@ for name in ('route_planner', 'dispatch_tool', 'crh380a_spawner'):
         d.polygon([(20, 22), (46, 22), (54, 29), (14, 29)], fill=(20, 45, 67, 255))
         d.line((8, 35, 57, 35), fill=(24, 83, 148, 255), width=5)
         for x in (18, 47): d.ellipse((x-4, 41, x+4, 49), fill=(25, 29, 33, 255))
+    elif name == 'bridge_component':
+        d.rectangle((4, 23, 60, 32), fill=(191, 199, 201, 255), outline=(72, 86, 94, 255))
+        d.rectangle((12, 32, 20, 57), fill=(174, 183, 186, 255))
+        d.rectangle((44, 32, 52, 57), fill=(174, 183, 186, 255))
+        d.line((4, 20, 60, 20), fill=(91, 157, 181, 255), width=3)
+        for x in range(7, 60, 9): d.line((x, 20, x, 29), fill=(222, 232, 234, 255), width=1)
+    elif name == 'catenary_component':
+        d.line((13, 57, 13, 8), fill=(141, 157, 164, 255), width=5)
+        d.line((13, 12, 54, 12), fill=(141, 157, 164, 255), width=4)
+        d.line((20, 30, 53, 30), fill=(109, 126, 134, 255), width=2)
+        for x in (37, 43, 49): d.line((x, 22, x, 33), fill=(124, 78, 53, 255), width=3)
+        d.line((15, 40, 60, 40), fill=(205, 216, 219, 255), width=2)
+        d.rectangle((7, 55, 20, 60), fill=(181, 188, 190, 255))
     elif name == 'route_planner':
         d.line((10, 50, 28, 16, 53, 42), fill=(213, 32, 53, 255), width=6)
         for x, y in ((10, 50), (28, 16), (53, 42)):
@@ -173,7 +176,7 @@ for name in ('route_planner', 'dispatch_tool', 'crh380a_spawner'):
     im.save(path)
     icons.append(im)
 
-preview = Image.new('RGBA', (640, 256), (24, 34, 43, 255))
+preview = Image.new('RGBA', (1024, 256), (24, 34, 43, 255))
 for i, im in enumerate(textures):
     preview.alpha_composite(im.resize((96, 96)), (16+i*104, 16))
 for i, im in enumerate(icons):

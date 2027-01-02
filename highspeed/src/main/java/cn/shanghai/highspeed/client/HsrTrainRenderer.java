@@ -63,8 +63,8 @@ public final class HsrTrainRenderer extends EntityRenderer<HsrCarEntity> {
 
         void car(int index) {
             boolean cab = index == 0 || index == 7;
-            double bodyZ = cab ? -1.0 : 0;
-            double bodyLength = cab ? 22.0 : 24.0;
+            double bodyZ = cab ? -3.0 : 0;
+            double bodyLength = cab ? 18.0 : 24.0;
             box(DARK, 0, .52, 0, 2.65, .55, 22.8);
             box(WHITE, 0, 2.25, bodyZ, 3.30, 2.85, bodyLength);
             box(PEARL, 0, 3.73, bodyZ, 3.08, .30, bodyLength - .5);
@@ -75,7 +75,7 @@ public final class HsrTrainRenderer extends EntityRenderer<HsrCarEntity> {
                 double x = side * 1.67;
                 box(WINDOW, x, 2.86, bodyZ, .045, .74, bodyLength - 2.0);
                 box(BLUE, x + side * .015, 1.88, bodyZ, .04, .26, bodyLength - .3);
-                for (double z = -9.8; z <= (cab ? 7.4 : 9.8); z += 2.15) {
+                for (double z = -9.8; z <= (cab ? 3.8 : 9.8); z += 2.15) {
                     box(PEARL, x + side * .025, 2.86, z, .055, .82, .14);
                 }
                 for (double z : new double[]{-6.4, 5.2}) {
@@ -93,16 +93,35 @@ public final class HsrTrainRenderer extends EntityRenderer<HsrCarEntity> {
             if (!cab) box(DARK, 0, 2.1, 12.05, 2.75, 2.7, .18);
 
             if (cab) {
-                box(WHITE, 0, 2.22, 10.15, 3.02, 2.68, 2.15);
-                box(PEARL, 0, 2.03, 11.35, 2.52, 2.20, 1.25);
-                box(PEARL, 0, 1.82, 12.15, 1.72, 1.52, .62);
-                box(WINDOW, 0, 3.03, 10.52, 2.56, .73, 1.15);
-                box(WINDOW, 0, 2.82, 11.37, 2.12, .56, .70);
-                box(BLUE, 0, 1.50, 11.34, 2.46, .20, 1.55);
-                box(BLUE, 0, 1.34, 12.18, 1.55, .16, .55);
+                // Six-block tapered nose: the upper roof and belt line both fall
+                // toward the tip instead of ending in a short vertical wall.
+                box(WHITE, 0, 2.20, 6.75, 3.18, 2.68, 1.50);
+                box(PEARL, 0, 3.52, 6.75, 2.95, .20, 1.48);
+                box(WHITE, 0, 2.08, 8.00, 2.94, 2.36, 1.10);
+                box(PEARL, 0, 3.24, 8.00, 2.66, .18, 1.08);
+                box(WHITE, 0, 1.94, 9.00, 2.55, 1.98, 1.00);
+                box(PEARL, 0, 2.91, 9.00, 2.25, .16, .98);
+                box(WHITE, 0, 1.79, 9.90, 2.08, 1.60, .90);
+                box(PEARL, 0, 2.57, 9.90, 1.82, .14, .88);
+                box(WHITE, 0, 1.65, 10.72, 1.62, 1.24, .82);
+                box(WHITE, 0, 1.51, 11.43, 1.14, .90, .72);
+                box(WHITE, 0, 1.40, 12.04, .70, .58, .54);
+                box(PEARL, 0, 1.34, 12.40, .34, .30, .22);
+
+                // Stepped dark glazing follows the sloping cab silhouette.
+                box(WINDOW, 0, 3.08, 6.90, 2.82, .72, .86);
+                box(WINDOW, 0, 2.90, 7.72, 2.55, .67, .79);
+                box(WINDOW, 0, 2.68, 8.44, 2.18, .58, .68);
+                box(WINDOW, 0, 2.46, 9.04, 1.82, .45, .48);
+                box(BLUE, 0, 1.38, 8.45, 2.74, .18, 3.25);
+                box(BLUE, 0, 1.22, 10.38, 1.76, .16, 1.12);
+                box(BLUE, 0, 1.15, 11.48, .99, .13, 1.10);
                 for (int side = -1; side <= 1; side += 2) {
-                    box(LIGHT, side * .61, 2.02, 12.49, .34, .24, .07);
-                    box(BLUE, side * 1.40, 1.88, 9.92, .08, .23, 2.0);
+                    box(LIGHT, side * .43, 1.62, 11.80, .29, .18, .08);
+                    box(LIGHT, side * .25, 1.45, 12.32, .19, .13, .07);
+                    box(BLUE, side * 1.48, 1.76, 6.92, .08, .22, 1.55);
+                    box(BLUE, side * 1.27, 1.59, 8.26, .08, .20, 1.12);
+                    box(BLUE, side * .98, 1.43, 9.58, .07, .18, 1.35);
                 }
             }
 

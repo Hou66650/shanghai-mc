@@ -27,6 +27,22 @@ for blockstate in (NS / 'blockstates').glob('*.json'):
             errors.append(f'Missing model {model} referenced by {blockstate.name}')
 checks.append('Resolved all blockstate model references')
 
+# Minecraft only accepts JSON model element coordinates from -16 through 32.
+# Oversized bridge and catenary geometry is rendered by block entity renderers.
+model_elements = 0
+for model_path in (NS / 'models' / 'block').glob('*.json'):
+    data = json.loads(model_path.read_text(encoding='utf-8'))
+    for index, element in enumerate(data.get('elements', [])):
+        model_elements += 1
+        for boundary in ('from', 'to'):
+            coordinates = element.get(boundary)
+            if not isinstance(coordinates, list) or len(coordinates) != 3:
+                errors.append(f'{model_path.name} element {index}: invalid {boundary}')
+                continue
+            if any(not isinstance(value, (int, float)) or not -16 <= value <= 32 for value in coordinates):
+                errors.append(f'{model_path.name} element {index}: {boundary}={coordinates} is outside -16..32')
+checks.append(f'Validated Minecraft coordinate bounds for {model_elements} block model elements')
+
 for item_model in (NS / 'models' / 'item').glob('*.json'):
     data = json.loads(item_model.read_text(encoding='utf-8'))
     texture = data.get('textures', {}).get('layer0')
@@ -61,7 +77,7 @@ else:
         if bad:
             errors.append(f'Corrupt JAR member {bad}')
         names = set(z.namelist())
-        for required in ('fabric.mod.json', 'assets/yunhai_hsr/lang/zh_cn.json', 'assets/yunhai_hsr/textures/entity/crh380a.png'):
+        for required in ('fabric.mod.json', 'assets/yunhai_hsr/lang/zh_cn.json', 'assets/yunhai_hsr/textures/entity/crh380a.png', 'assets/yunhai_hsr/textures/entity/structures.png', 'assets/yunhai_hsr/models/item/bridge_component.json', 'assets/yunhai_hsr/models/item/catenary_component.json'):
             if required not in names:
                 errors.append(f'Built JAR is missing {required}')
     checks.append(f'Validated JAR CRC and packaged assets: {jar.name}')

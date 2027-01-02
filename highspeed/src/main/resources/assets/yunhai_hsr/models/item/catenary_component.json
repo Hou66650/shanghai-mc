@@ -1,3 +1,6 @@
 {
-  "parent": "yunhai_hsr:block/catenary"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yunhai_hsr:item/catenary_component"
+  }
 }
