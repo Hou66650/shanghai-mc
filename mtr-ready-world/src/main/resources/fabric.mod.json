@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "mtr_ready_world",
+  "version": "${version}",
+  "name": "MTR Ready World Builder",
+  "description": "One-shot builder for a ready-to-play CRH380A demonstration world.",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["cn.shanghai.mtrready.MtrReadyWorld"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "~1.20.1",
+    "mtr": "4.0.5"
+  },
+  "license": "MIT"
+}
