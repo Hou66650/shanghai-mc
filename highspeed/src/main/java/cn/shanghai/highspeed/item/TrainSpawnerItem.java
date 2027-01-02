@@ -12,6 +12,8 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -55,6 +57,15 @@ public final class TrainSpawnerItem extends Item {
                 new net.minecraft.util.math.Box(start.getX() - 220, start.getY() - 20, start.getZ() - 220,
                         start.getX() + 220, start.getY() + 20, start.getZ() + 220),
                 car -> car.trainId().equals(trainId)).forEach(car -> car.configureLead(actualLead));
+        if (world.getEntity(actualLead) instanceof HsrCarEntity lead) {
+            Vec3d direction = Vec3d.ofCenter(forward.get()).subtract(Vec3d.ofCenter(start));
+            float yaw = (float) (Math.atan2(direction.z, direction.x) * 180.0 / Math.PI) - 90.0f;
+            List<HsrCarEntity.PathSample> history = new ArrayList<>();
+            for (RailNetwork.TrackPoint point : points) {
+                history.add(new HsrCarEntity.PathSample(point.position(), yaw, 0));
+            }
+            lead.seedHistory(history);
+        }
         if (context.getPlayer() != null) {
             context.getPlayer().sendMessage(Text.literal("CRH380A 八编组列车已生成；空手右键乘坐，调度器右键切换自动／手动。"), false);
         }

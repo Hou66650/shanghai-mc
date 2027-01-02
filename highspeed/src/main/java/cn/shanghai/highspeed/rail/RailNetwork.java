@@ -76,6 +76,22 @@ public final class RailNetwork {
         return Optional.empty();
     }
 
+    public static double distanceToStop(ServerWorld world, BlockPos current, BlockPos previous, double progress, int lookahead) {
+        double distance = -progress;
+        BlockPos node = current;
+        BlockPos behind = previous;
+        for (int i = 0; i < lookahead; i++) {
+            Optional<BlockPos> next = next(world, node, behind);
+            if (next.isEmpty()) return Math.max(0, distance);
+            BlockPos following = next.get();
+            distance += Vec3d.ofCenter(node).distanceTo(Vec3d.ofCenter(following));
+            behind = node;
+            node = following;
+            if (world.getBlockState(node).getBlock() instanceof StationTrackBlock) return Math.max(0, distance);
+        }
+        return Double.POSITIVE_INFINITY;
+    }
+
     public record TrackPoint(Vec3d position, BlockPos node) {
     }
 

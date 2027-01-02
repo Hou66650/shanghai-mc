@@ -2,6 +2,7 @@ package cn.shanghai.highspeed.train;
 
 import cn.shanghai.highspeed.item.ModItems;
 import cn.shanghai.highspeed.rail.RailNetwork;
+import cn.shanghai.highspeed.rail.StationTrackBlock;
 import cn.shanghai.highspeed.rail.TrackBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -44,6 +45,8 @@ public final class HsrCarEntity extends Entity {
     private double progress;
     private double speed;
     private int dwellTicks;
+    private BlockPos lastStation;
+    private boolean awaitingReverse;
     private boolean controlForward;
     private boolean controlBrake;
     private boolean lastBrake;
@@ -78,6 +81,11 @@ public final class HsrCarEntity extends Entity {
         this.leadUuid = leadUuid;
     }
 
+    public void seedHistory(List<PathSample> samples) {
+        history.clear();
+        for (int i = samples.size() - 1; i >= 0; i--) history.addFirst(samples.get(i));
+    }
+
     public int carIndex() {
         return dataTracker.get(CAR_INDEX);
     }
@@ -105,28 +113,53 @@ public final class HsrCarEntity extends Entity {
     }
 
     private void tickLead() {
-        if (currentTrack == null) {
-            currentTrack = BlockPos.ofFloored(getPos());
-        }
+        if (currentTrack == null) currentTrack = BlockPos.ofFloored(getPos());
         ServerWorld world = (ServerWorld) getWorld();
-        Optional<BlockPos> next = RailNetwork.next(world, currentTrack, previousTrack);
-        if (!isAutomatic()) {
-            double target = controlForward ? MAX_MANUAL_SPEED : 0;
-            speed = approach(speed, target, controlBrake ? BRAKE : ACCELERATION);
-        }
         if (dwellTicks > 0) {
             dwellTicks--;
             speed = 0;
+            if (dwellTicks == 0 && awaitingReverse) {
+                awaitingReverse = false;
+                reverseEnds();
+                return;
+            }
         }
-        if (next.isEmpty()) {
-            speed = approach(speed, 0, BRAKE);
+        Optional<BlockPos> next = RailNetwork.next(world, currentTrack, previousTrack);
+        if (next.isPresent()) awaitingReverse = false;
+        if (dwellTicks == 0) {
+            double target;
+            if (isAutomatic()) {
+                target = next.isEmpty() ? 0 : TrainControl.MAX_AUTOMATIC_SPEED;
+                double stopDistance = RailNetwork.distanceToStop(world, currentTrack, previousTrack, progress, 48);
+                target = Math.min(target, TrainControl.brakingSpeed(stopDistance));
+                target = TrainDispatcher.applyHeadway(this, target);
+            } else {
+                target = controlForward ? MAX_MANUAL_SPEED : 0;
+            }
+            speed = approach(speed, target, target < speed ? BRAKE : ACCELERATION);
         }
-        if (next.isPresent() && speed > 0) {
+        if (next.isEmpty() && isAutomatic() && speed < 0.01 && dwellTicks == 0 && !awaitingReverse) {
+            awaitingReverse = true;
+            dwellTicks = 100;
+            notifyNearby("列车到达终点，准备换端折返");
+        }
+        if (next.isPresent() && speed > 0 && dwellTicks == 0) {
             progress += speed;
             while (progress >= 1.0) {
                 previousTrack = currentTrack;
                 currentTrack = next.get();
                 progress -= 1.0;
+                boolean station = world.getBlockState(currentTrack).getBlock() instanceof StationTrackBlock;
+                if (lastStation != null && !lastStation.equals(currentTrack) && !station) lastStation = null;
+                if (station && !currentTrack.equals(lastStation)) {
+                    progress = 0;
+                    speed = 0;
+                    dwellTicks = 100;
+                    lastStation = currentTrack;
+                    next = Optional.empty();
+                    notifyNearby("列车停靠 " + StationTrackBlock.stationName(currentTrack));
+                    break;
+                }
                 next = RailNetwork.next(world, currentTrack, previousTrack);
                 if (next.isEmpty()) {
                     progress = 0;
@@ -141,6 +174,11 @@ public final class HsrCarEntity extends Entity {
         setPosition(from.lerp(to, MathHelper.clamp(progress, 0, 1)));
         updateRotation(currentTrack, target);
         recordHistory();
+    }
+
+    private void notifyNearby(String message) {
+        ((ServerWorld) getWorld()).getPlayers(player -> player.squaredDistanceTo(this) < 128 * 128)
+                .forEach(player -> player.sendMessage(Text.literal("[云海高铁] " + message), true));
     }
 
     private void tickFollower() {
@@ -222,7 +260,11 @@ public final class HsrCarEntity extends Entity {
 
     public void toggleAutomatic(PlayerEntity player) {
         boolean automatic = !isAutomatic();
-        dataTracker.set(AUTOMATIC, automatic);
+        if (getWorld() instanceof ServerWorld world) {
+            consist(world).forEach(car -> car.dataTracker.set(AUTOMATIC, automatic));
+        } else {
+            dataTracker.set(AUTOMATIC, automatic);
+        }
         controlForward = false;
         controlBrake = false;
         player.sendMessage(Text.literal(automatic ? "列车已切换为自动运行" : "列车已切换为手动驾驶：W 加速，S 制动"), true);
@@ -231,19 +273,21 @@ public final class HsrCarEntity extends Entity {
     public void reverseEnds() {
         if (!(getWorld() instanceof ServerWorld world)) return;
         List<HsrCarEntity> cars = consist(world);
-        HsrCarEntity tail = cars.stream().filter(car -> car.carIndex() == CAR_COUNT - 1).findFirst().orElse(null);
-        if (tail == null || tail == this) return;
+        int oppositeIndex = CAR_COUNT - 1 - carIndex();
+        HsrCarEntity newLead = cars.stream().filter(car -> car.carIndex() == oppositeIndex).findFirst().orElse(null);
+        if (newLead == null || newLead == this) return;
         for (HsrCarEntity car : cars) {
-            car.dataTracker.set(LEAD, car == tail);
-            car.leadUuid = tail.getUuid();
+            car.dataTracker.set(LEAD, car == newLead);
+            car.leadUuid = newLead.getUuid();
             car.speed = 0;
         }
-        tail.currentTrack = BlockPos.ofFloored(tail.getPos());
-        tail.previousTrack = null;
-        tail.progress = 0;
-        tail.dwellTicks = 60;
-        tail.history.clear();
-        tail.recordHistory();
+        newLead.currentTrack = BlockPos.ofFloored(newLead.getPos());
+        newLead.previousTrack = null;
+        newLead.progress = 0;
+        newLead.dwellTicks = 60;
+        newLead.lastStation = null;
+        newLead.history.clear();
+        newLead.recordHistory();
     }
 
     private List<HsrCarEntity> consist(ServerWorld world) {
@@ -296,6 +340,8 @@ public final class HsrCarEntity extends Entity {
         progress = nbt.getDouble("Progress");
         speed = nbt.getDouble("Speed");
         dwellTicks = nbt.getInt("Dwell");
+        if (nbt.contains("LastStation")) lastStation = BlockPos.fromLong(nbt.getLong("LastStation"));
+        awaitingReverse = nbt.getBoolean("AwaitingReverse");
     }
 
     @Override
@@ -310,6 +356,8 @@ public final class HsrCarEntity extends Entity {
         nbt.putDouble("Progress", progress);
         nbt.putDouble("Speed", speed);
         nbt.putInt("Dwell", dwellTicks);
+        if (lastStation != null) nbt.putLong("LastStation", lastStation.asLong());
+        nbt.putBoolean("AwaitingReverse", awaitingReverse);
     }
 
     public record PathSample(Vec3d position, float yaw, float pitch) {
