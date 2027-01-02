@@ -1,61 +1,71 @@
 # 云海高铁
 
-Minecraft Java 1.20.1 的现代中国高铁实建扩展。由数据包一次性生成线路、三座车站和两列八编组列车，随后自动执行停站、发车与终点站折返。配套资源包提供银红涂装、蓝黑车窗、现代站场材质、纪念车票和线路图。
+面向 Minecraft Java 1.20.1 的现代中国高铁扩展。当前主线是 **Fabric Mod**，提供 CRH380A 八编组列车、模块化线路、乘坐、手动驾驶、自动运行和道岔调度。早期 Python 数据包生成器仅作为旧版保留。
 
-## 文件
+## Mod 功能
 
-- `generate_hsr.py`：生成完整数据包、资源包及 ZIP 安装包。
-- `install_hsr.py`：安装到指定 Prism／Minecraft 实例，保留现有资源包并备份 `options.txt`。
-- `validate_hsr.py`：检查 JSON、函数引用、填块体积、模型数量和 ZIP 完整性。
-- `requirements.txt`：生成贴图所需的 Python 依赖。
+- 独立“云海高铁”创造模式物品栏。
+- CRH 标准轨道、双线高架桥、接触网和车站轨道。
+- 直接逐格放置，或使用线路规划器选择起点与终点自动铺线。
+- 地面／高架模式、直线、L 形线路及坡道。
+- CRH380A 八辆编组，每节约 25 格；流线车头、蓝色腰线、车窗、车门、转向架和受电弓。
+- 空手右键车厢乘坐；用“道岔与调度控制器”右键列车切换自动／手动模式。
+- 自动寻路、提前制动、车站停靠、终点换端折返和列车安全间隔。
+- 道岔控制器右键轨道切换进路，选择结果随世界保存。
 
-生成结果写入本地 `highspeed/build/`；该目录和 ZIP 文件不会提交到仓库。
+## 构建
 
-## 构建与验证
+从仓库根目录执行，需要 JDK 17：
 
 ```bash
+.\gradlew -p highspeed build
+```
+
+如需重新生成模型、贴图和物品图标：
+
+```bash
+cd highspeed
 python -m pip install -r requirements.txt
-python generate_hsr.py
-python validate_hsr.py
+python generate_mod_assets.py
 ```
 
-目标环境：Minecraft Java 1.20.1，数据包和资源包格式均为 15。列车运行只使用原版命令与显示实体，不要求现成铁路 Mod；已有 Fabric 和其他 Mod 可以保留。
+## 安装到当前实例
 
-## 安装
-
-先完成构建，再执行：
+先完成 Gradle 构建，再在 `highspeed/` 中执行：
 
 ```bash
-python install_hsr.py --instance "C:\Users\ASUS\AppData\Local\Programs\Shanghai-651-Prism\instances\Shanghai-651-LAN\minecraft" --world "新的世界"
+python install_mod.py --instance "C:\Users\ASUS\AppData\Local\Programs\Shanghai-651-Prism\instances\Shanghai-651-LAN\minecraft" --world "新的世界"
 ```
 
-如果世界已经打开，安装后执行一次 `/reload`。若游戏正在运行，资源包需重启游戏后生效，也可在“选项 → 资源包”中手动启用 `Yunhai-HSR-Beauty-v1.zip`。
+安装器会复制最新 Mod JAR，备份 `options.txt`，移除旧美化包的启用状态，并通过改名保留、停用旧数据包。若游戏仍占用存档，请先关闭世界再运行安装器。
 
-## 游戏内内容
+局域网主机和所有客户端都必须安装同一个 Mod 与 Fabric API 0.92.6。安装后重启 Minecraft。
 
-- 线路：一条双线高架铁路，东西向布置。
-- 车站：西云站、中央枢纽站、东海站。
-- 列车：G701 与 G702，均为八编组，自动停站约 100 tick 后发车。
-- 控制：`/function hsr:train/stop` 暂停；`/function hsr:train/start` 恢复。
-- 帮助：`/function hsr:help`。
+## 使用
 
-## 坐标占用
+1. 在创造模式物品栏打开“云海高铁”。
+2. 直接放置轨道，或使用线路规划器右键起点和终点。右键空气切换地面／高架模式。
+3. 将车站轨道替换进线路，列车会自动停靠。
+4. 用 CRH380A 列车物品右键轨道生成八编组。生成点后方需要至少 175 格连续轨道。
+5. 空手右键任意车厢乘坐。用调度控制器右键列车切换驾驶模式。
+6. 手动驾驶：W 加速、S 制动；停车后再次按 S 换端。A／D 在当前道岔切换进路。
+7. 自动模式：列车根据轨道连接和已保存的道岔进路运行，并自动停站、折返。
 
-- 建筑清障范围：X = -280…280，Y = 149…166，Z = -15…15。
-- 桥梁支柱向下延伸至 Y = 64。
-- 强制加载范围：X = -288…288，Z = -16…16。
-- 首次生成会将世界出生点设为 `(0, 151, 0)`，并将在线玩家传送至中央枢纽站。
+## 验证
 
-在新世界中使用时也应先备份存档。数据包只会自动建设一次，避免 `/reload` 重复生成。
+```bash
+.\gradlew -p highspeed test
+cd highspeed
+python validate_mod.py
+```
 
-## 验证记录
+当前测试覆盖直线／L 形／坡道铺线、道岔 NBT 持久化和制动速度；共 6 项 JUnit 测试。`validate_mod.py` 检查全部 JSON、方块状态模型引用、物品贴图、入口类、八编组声明及最终 JAR 内容。
 
-当前版本已通过静态检查：21 个函数、1,661 条命令、162 个列车显示部件、12 个车站文本显示器、2 个列车控制器；所有函数引用均可解析，所有 `fill` 均不超过 32,768 方块，ZIP CRC 检查通过。
-
-游戏内实建与自动运行仍需要在目标客户端中复核。
+游戏内乘坐、渲染、多人同步和调度仍需在目标客户端中验收。
 
 ## 已知行为
 
-- 列车由 `block_display` 组成，可自动运行，但当前不提供乘客乘坐功能。
-- 美化包会调整数种混凝土和铁块的原版贴图，因此同样使用这些方块的已有建筑也会呈现新材质。
-- 未加载实例不会运行；目标线路已通过 `forceload` 保持加载。
+- 车站使用“云海站 X / Z”默认名称，当前版本尚未提供车站更名界面。
+- 两点斜向铺线采用 L 形连接，不是平滑曲线；换向时以另一端驾驶室为控制端。
+- 列车沿轨道节点运行，不自由驶离线路；非连续轨道会被视为终点。
+- 旧版 `generate_hsr.py`、`install_hsr.py`、`validate_hsr.py` 属于数据包实现，不是新版 Mod 的构建入口。

@@ -12,7 +12,7 @@
 仅提交自编源码、配置示例和必要说明。请勿上传游戏客户端、正式存档、玩家数据、账号信息、网络配置、调试日志、未授权的第三方材质或模组。
 ## 扩展包
 
-- [云海高铁](highspeed/) · 一线三站、双线高架、两列八编组列车、自动停站折返及配套现代中国高铁美化包。[构建与部署](highspeed/README.md)
+- [云海高铁](highspeed/) · Fabric Mod，CRH380A 八编组、模块化轨道与高架、乘坐驾驶、自动停站折返及道岔调度。[构建与部署](highspeed/README.md)
 
 - [江潮战争 4.1 · 风暴前线](jiangchao/front/) · 实时小地图、字母技能键、九种部队、塔防、首领、经济升级及双人攻防。[构建与部署](jiangchao/front/README.md) · [操作卡](jiangchao/front/CONTROLS.md)
 

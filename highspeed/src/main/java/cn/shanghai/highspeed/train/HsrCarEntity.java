@@ -282,10 +282,17 @@ public final class HsrCarEntity extends Entity {
             car.speed = 0;
         }
         newLead.currentTrack = BlockPos.ofFloored(newLead.getPos());
-        newLead.previousTrack = null;
+        List<BlockPos> neighbors = RailNetwork.neighbors(world, newLead.currentTrack);
+        newLead.previousTrack = neighbors.size() > 1
+                ? neighbors.stream().min((a, b) -> Double.compare(
+                        Vec3d.ofCenter(a).squaredDistanceTo(getPos()), Vec3d.ofCenter(b).squaredDistanceTo(getPos()))).orElse(null)
+                : null;
         newLead.progress = 0;
         newLead.dwellTicks = 60;
         newLead.lastStation = null;
+        newLead.awaitingReverse = false;
+        newLead.controlForward = false;
+        newLead.controlBrake = false;
         newLead.history.clear();
         newLead.recordHistory();
     }
